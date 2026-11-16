@@ -40,18 +40,15 @@ export type EnhancementFormat =
 
 export interface EnhanceImagePayload {
   image: File;
-
   mode?: EnhancementMode;
   brightness?: number;
   contrast?: number;
   saturation?: number;
   sharpness?: number;
   noiseReduction?: number;
-
   autoExposure?: boolean;
   autoContrast?: boolean;
   autoColorCorrection?: boolean;
-
   outputFormat?: EnhancementFormat;
   outputQuality?: number;
 }

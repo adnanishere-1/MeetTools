@@ -12,16 +12,16 @@ import EnhanceContent from "@/components/EnhanceContent";
 import PresetLinks from "@/components/PresetLinks";
 
 export const metadata: Metadata = {
-  title: "Free Online Image Enhancer",
+  title: "Free Online Image Enhancer | Improve Photo Quality",
   description:
-    "Enhance image quality online for free with MeetTools. Improve your photos, adjust enhancement settings, and download enhanced images in a few simple steps.",
+    "Enhance image quality online for free with MeetTools. Improve photos, sharpen images, and adjust enhancement settings to make your pictures clearer and more detailed.",
   alternates: {
     canonical: "/tools/enhance",
   },
   openGraph: {
-    title: "Free Online Image Enhancer | MeetTools",
+    title: "Free Online Image Enhancer | Improve Photo Quality",
     description:
-      "Improve image quality online with the free MeetTools Image Enhancer. Adjust settings and download your enhanced photos.",
+      "Improve photo quality online with MeetTools. Enhance images, sharpen pictures, and make your photos clearer with a simple online image enhancer.",
     url: "https://www.meetools.online/tools/enhance",
     type: "website",
   },
@@ -67,8 +67,9 @@ export default function EnhancePage() {
               </h1>
 
               <p className="text-sm text-[#555555]">
-                Enhance image quality online. Adjust the settings and customize
-                the background to improve your images.
+                Improve photo quality online with MeetTools. Enhance images,
+                sharpen details, and customize settings to make your pictures
+                clearer.
               </p>
             </div>
           </div>

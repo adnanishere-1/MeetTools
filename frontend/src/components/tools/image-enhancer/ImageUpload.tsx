@@ -111,7 +111,8 @@ export default function ImageUpload({
         onChange={handleInputChange}
         disabled={disabled}
         className="hidden"
-        aria-label="Choose an image"
+        aria-label="Choose an image to enhance"
+        aria-describedby="image-upload-help"
       />
 
       {file && previewUrl ? (
@@ -120,7 +121,7 @@ export default function ImageUpload({
             <div className="h-28 w-full overflow-hidden rounded-2xl border border-[#fb8500]/20 bg-white sm:w-36 flex items-center justify-center shadow-inner">
               <img
                 src={previewUrl}
-                alt={`Preview of ${file.name}`}
+                alt={`Original image preview: ${file.name}`}
                 className="h-full w-full object-contain"
               />
             </div>
@@ -166,7 +167,9 @@ export default function ImageUpload({
           }}
           role="button"
           tabIndex={disabled ? -1 : 0}
-          aria-label="Click to upload image"
+          aria-label="Upload an image for enhancement"
+          aria-describedby="image-upload-help"
+          aria-disabled={disabled}
           onKeyDown={(event) => {
             if (
               !disabled &&
@@ -208,17 +211,23 @@ export default function ImageUpload({
           </span>
 
           <span className="text-xs font-medium text-[#777777]">
-            or drag and drop your image here
+            Or drag and drop your photo here
           </span>
 
-          <span className="mt-4 text-xs text-[#777777]">
-            JPG, PNG or WebP · Maximum 10 MB
+          <span
+            id="image-upload-help"
+            className="mt-4 text-xs text-[#777777]"
+          >
+            Supported formats: JPG, PNG and WebP · Maximum file size: 10 MB
           </span>
         </div>
       )}
 
       {error && (
-        <p role="alert" className="text-xs font-bold text-red-600 px-1">
+        <p
+          role="alert"
+          className="text-xs font-bold text-red-600 px-1"
+        >
           ⚠️ {error}
         </p>
       )}

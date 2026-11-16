@@ -29,11 +29,12 @@ export default function ImageEnhancerTool() {
       <section className="rounded-3xl border border-[#fb8500]/20 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-4">
           <h2 className="text-lg font-black text-[#121212]">
-            Upload your image
+            Upload an Image to Enhance
           </h2>
 
           <p className="mt-1 text-sm text-[#555555]">
-            Select an image from your device to get started.
+            Choose a photo from your device to improve its image quality with
+            the MeetTools online image enhancer.
           </p>
         </div>
 
@@ -50,11 +51,12 @@ export default function ImageEnhancerTool() {
         <section className="rounded-3xl border border-[#fb8500]/20 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5">
             <h2 className="text-lg font-black text-[#121212]">
-              Enhancement settings
+              Image Enhancement Settings
             </h2>
 
             <p className="mt-1 text-sm text-[#555555]">
-              Configure how you want your image to be enhanced.
+              Adjust the available settings to customize how your photo is
+              enhanced.
             </p>
           </div>
 
@@ -108,11 +110,11 @@ export default function ImageEnhancerTool() {
 
           <div>
             <h3 className="text-base font-black text-green-900">
-              Enhancement completed
+              Image Enhancement Completed
             </h3>
 
             <p className="mt-0.5 text-xs font-medium text-green-700">
-              Your enhanced image is ready to view and download below.
+              Your enhanced image is ready to preview and download.
             </p>
           </div>
         </div>
@@ -144,11 +146,11 @@ export default function ImageEnhancerTool() {
 
           <div>
             <h3 className="text-base font-black text-[#121212]">
-              Enhancing your image...
+              Enhancing Your Image...
             </h3>
 
             <p className="mt-0.5 text-xs font-medium text-[#555555]">
-              Please wait while we prepare your image.
+              Please wait while your enhanced photo is being prepared.
             </p>
           </div>
         </div>
@@ -164,11 +166,12 @@ export default function ImageEnhancerTool() {
         <section className="rounded-3xl border border-[#fb8500]/20 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5">
             <h2 className="text-lg font-black text-[#121212]">
-              Before & after
+              Compare Original and Enhanced Image
             </h2>
 
             <p className="mt-1 text-sm text-[#555555]">
-              Compare your original image with the enhanced result.
+              View your original photo alongside the enhanced result to
+              compare the changes.
             </p>
           </div>
 

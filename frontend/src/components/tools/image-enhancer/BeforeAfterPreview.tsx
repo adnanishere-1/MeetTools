@@ -25,7 +25,7 @@ export default function BeforeAfterPreview({
     return (
       <div className="rounded-xl border bg-muted/30 p-8 text-center">
         <p className="text-sm text-muted-foreground">
-          Image preview is not available.
+          Image comparison preview is not available.
         </p>
       </div>
     );
@@ -40,9 +40,13 @@ export default function BeforeAfterPreview({
   ) => (
     <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-xl bg-muted/40">
       {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          role="status"
+          aria-live="polite"
+        >
           <span className="text-xs text-muted-foreground">
-            Loading preview...
+            Loading image preview...
           </span>
         </div>
       )}
@@ -58,15 +62,21 @@ export default function BeforeAfterPreview({
       />
 
       {!loaded && (
-        <span className="sr-only">Loading {alt}</span>
+        <span className="sr-only">
+          Loading {alt}
+        </span>
       )}
     </div>
   );
 
   return (
     <div className="space-y-4">
-      {/* View selector */}
-      <div className="flex flex-wrap gap-2">
+      {/* Image comparison view selector */}
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Choose image comparison view"
+      >
         {(
           [
             ["side-by-side", "Side by side"],
@@ -90,7 +100,7 @@ export default function BeforeAfterPreview({
         ))}
       </div>
 
-      {/* Comparison */}
+      {/* Original and enhanced image comparison */}
       <div
         className={
           view === "side-by-side"
@@ -100,16 +110,21 @@ export default function BeforeAfterPreview({
       >
         {(view === "side-by-side" || view === "original") && (
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Original image</h3>
+            <h3 className="text-sm font-semibold">
+              Original Image
+            </h3>
 
             {originalError ? (
-              <div className="flex min-h-64 items-center justify-center rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
-                Original image could not be loaded.
+              <div
+                className="flex min-h-64 items-center justify-center rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground"
+                role="alert"
+              >
+                Original image preview could not be loaded.
               </div>
             ) : (
               renderImage(
                 originalUrl,
-                "Original image",
+                "Original image before enhancement",
                 originalLoaded,
                 () => setOriginalLoaded(true),
                 () => setOriginalError(true)
@@ -120,16 +135,21 @@ export default function BeforeAfterPreview({
 
         {(view === "side-by-side" || view === "enhanced") && (
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Enhanced image</h3>
+            <h3 className="text-sm font-semibold">
+              Enhanced Image
+            </h3>
 
             {enhancedError ? (
-              <div className="flex min-h-64 items-center justify-center rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground">
-                Enhanced image could not be loaded.
+              <div
+                className="flex min-h-64 items-center justify-center rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground"
+                role="alert"
+              >
+                Enhanced image preview could not be loaded.
               </div>
             ) : (
               renderImage(
                 enhancedUrl,
-                "Enhanced image",
+                "Enhanced image after processing",
                 enhancedLoaded,
                 () => setEnhancedLoaded(true),
                 () => setEnhancedError(true)

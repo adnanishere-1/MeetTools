@@ -24,33 +24,42 @@ const statusConfig: Record<
   }
 > = {
   uploading: {
-    title: "Uploading image",
-    description: "Your image is being uploaded securely.",
-    className: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
+    title: "Uploading Image",
+    description: "Your image is being uploaded securely. Please wait.",
+    className:
+      "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
     icon: "↑",
   },
   queued: {
-    title: "Added to processing queue",
-    description: "Your image is waiting to be processed.",
-    className: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
+    title: "Image Added to Processing Queue",
+    description:
+      "Your image has been uploaded and is waiting to be processed.",
+    className:
+      "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
     icon: "◷",
   },
   processing: {
-    title: "Enhancing your image",
-    description: "Please wait while your image is being enhanced.",
-    className: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
+    title: "Enhancing Your Image",
+    description:
+      "Your image is currently being enhanced. Please wait for the result.",
+    className:
+      "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
     icon: "⟳",
   },
   completed: {
-    title: "Enhancement completed",
-    description: "Your enhanced image is ready.",
-    className: "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300",
+    title: "Image Enhancement Completed",
+    description:
+      "Your enhanced image is ready to preview and download.",
+    className:
+      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300",
     icon: "✓",
   },
   failed: {
-    title: "Enhancement failed",
-    description: "We couldn't enhance your image. Please try again.",
-    className: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300",
+    title: "Image Enhancement Failed",
+    description:
+      "We couldn't enhance your image. Please try again.",
+    className:
+      "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300",
     icon: "!",
   },
 };
@@ -66,7 +75,7 @@ export default function ImageEnhancerStatus({
   const config = statusConfig[status];
 
   const description =
-    status === "failed" && error
+    status === "failed" && error?.trim()
       ? error
       : config.description;
 
@@ -79,6 +88,7 @@ export default function ImageEnhancerStatus({
     <div
       role={status === "failed" ? "alert" : "status"}
       aria-live={status === "failed" ? "assertive" : "polite"}
+      aria-atomic="true"
       className={`flex items-start gap-3 rounded-xl border p-4 ${config.className}`}
     >
       <span
@@ -95,12 +105,17 @@ export default function ImageEnhancerStatus({
           {config.title}
         </p>
 
-        <p className="mt-1 break-words text-xs opacity-80">
+        <p className="mt-1 break-words text-xs leading-relaxed opacity-80">
           {description}
         </p>
 
         {isProcessing && (
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-current/15">
+          <div
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-current/15"
+            role="progressbar"
+            aria-label="Image enhancement progress"
+            aria-valuetext={config.title}
+          >
             <div className="h-full w-1/3 animate-pulse rounded-full bg-current" />
           </div>
         )}

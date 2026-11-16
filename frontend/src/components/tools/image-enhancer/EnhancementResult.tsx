@@ -30,6 +30,7 @@ function formatFileSize(size?: number): string {
   if (size === 0) return "0 Bytes";
 
   const units = ["Bytes", "KB", "MB", "GB", "TB"];
+
   const index = Math.min(
     Math.floor(Math.log(size) / Math.log(1024)),
     units.length - 1
@@ -41,12 +42,16 @@ function formatFileSize(size?: number): string {
 }
 
 function getSafeImageUrl(value: string): string | null {
-  if (!value || typeof value !== "string") return null;
+  if (!value || typeof value !== "string") {
+    return null;
+  }
 
   try {
     const url = new URL(value);
 
-    if (url.protocol !== "https:") return null;
+    if (url.protocol !== "https:") {
+      return null;
+    }
 
     return url.href;
   } catch {
@@ -55,7 +60,9 @@ function getSafeImageUrl(value: string): string | null {
 }
 
 function sanitizeFileName(value?: string): string {
-  if (!value?.trim()) return "enhanced-image";
+  if (!value?.trim()) {
+    return "enhanced-image";
+  }
 
   const sanitized = value
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
@@ -130,7 +137,9 @@ function EnhancementResultContent({
     : `${fileName}.${extension}`;
 
   async function handleDownload() {
-    if (!result?.jobId || isDownloading) return;
+    if (!result?.jobId || isDownloading) {
+      return;
+    }
 
     setIsDownloading(true);
     setDownloadError("");
@@ -153,11 +162,12 @@ function EnhancementResultContent({
 
         try {
           const data = await response.json();
+
           if (typeof data?.message === "string") {
             message = data.message;
           }
         } catch {
-          // Keep the default message.
+          // Keep the default error message.
         }
 
         if (response.status === 404) {
@@ -176,6 +186,7 @@ function EnhancementResultContent({
       objectUrl = window.URL.createObjectURL(blob);
 
       const link = document.createElement("a");
+
       link.href = objectUrl;
       link.download = downloadName;
       link.style.display = "none";
@@ -205,6 +216,7 @@ function EnhancementResultContent({
       className="w-full rounded-2xl border border-[#fb8500]/20 bg-white p-5 shadow-sm sm:p-7"
       aria-labelledby="enhancement-result-title"
     >
+      {/* Success message */}
       <div className="mb-6 flex flex-col items-center text-center">
         <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-50 text-green-600">
           <svg
@@ -230,18 +242,19 @@ function EnhancementResultContent({
         </h2>
 
         <p className="mt-2 max-w-md text-sm text-[#555555]">
-          Your enhanced image is ready. Preview it below
-          or download the processed image.
+          Your enhanced image is ready. Preview your improved
+          image below or download the processed file.
         </p>
       </div>
 
+      {/* Enhanced image preview */}
       <div className="overflow-hidden rounded-xl border border-[#e8ded2] bg-[#fff3ec]">
-        {imageUrl !== null && !imageError ? (
+        {imageUrl && !imageError ? (
           <div className="flex min-h-[220px] items-center justify-center p-3 sm:min-h-[320px] sm:p-5">
             <img
               key={imageUrl}
               src={imageUrl}
-              alt="Enhanced image preview"
+              alt={`Enhanced image preview: ${downloadName}`}
               className="max-h-[500px] w-auto max-w-full rounded-lg object-contain"
               loading="eager"
               decoding="async"
@@ -272,22 +285,23 @@ function EnhancementResultContent({
             </p>
 
             <p className="text-xs text-gray-500">
-              Please try again or upload another image.
+              You can try downloading the result or upload another image.
             </p>
           </div>
         )}
       </div>
 
+      {/* Image information */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl bg-[#fff3ec] p-3">
-          <p className="text-xs text-[#555555]">Format</p>
+          <p className="text-xs text-[#555555]">Output Format</p>
           <p className="mt-1 break-words text-sm font-semibold text-[#121212]">
             {format}
           </p>
         </div>
 
         <div className="rounded-xl bg-[#fff3ec] p-3">
-          <p className="text-xs text-[#555555]">Dimensions</p>
+          <p className="text-xs text-[#555555]">Image Dimensions</p>
           <p className="mt-1 break-words text-sm font-semibold text-[#121212]">
             {dimensions}
           </p>
@@ -301,19 +315,21 @@ function EnhancementResultContent({
         </div>
 
         <div className="rounded-xl bg-[#fff3ec] p-3">
-          <p className="text-xs text-[#555555]">Status</p>
+          <p className="text-xs text-[#555555]">Processing Status</p>
           <p className="mt-1 text-sm font-semibold text-green-700">
             Completed
           </p>
         </div>
       </div>
 
+      {/* Download and reset buttons */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        {imageUrl !== null && result?.jobId ? (
+        {imageUrl && result?.jobId ? (
           <button
             type="button"
             onClick={handleDownload}
             disabled={isDownloading}
+            aria-busy={isDownloading}
             className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#fb8500] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#e07600] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fb8500] focus-visible:ring-offset-2"
           >
             <svg
@@ -357,6 +373,7 @@ function EnhancementResultContent({
         )}
       </div>
 
+      {/* Download error */}
       {downloadError && (
         <p
           className="mt-3 text-center text-sm text-red-600"
@@ -367,7 +384,7 @@ function EnhancementResultContent({
       )}
 
       <p className="mt-4 text-center text-xs text-gray-500">
-        Your download link may expire according to the server&apos;s retention policy.
+       Your download link may expire according to the server&apos;s retention policy.
       </p>
     </section>
   );

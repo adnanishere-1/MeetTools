@@ -27,15 +27,15 @@ export default function EnhancementEditor({
 
   return (
     <div className="space-y-6 text-[#121212]">
-      {/* Enhancement scale */}
+      {/* Image upscaling scale */}
       <div className="space-y-3">
         <div>
           <label className="text-sm font-semibold text-[#121212]">
-            Enhancement scale
+            Image Upscaling Scale
           </label>
 
           <p className="mt-1 text-xs text-[#555555]">
-            Choose how much you want to enlarge your image.
+            Enlarge your image to 2x or 4x its original dimensions.
           </p>
         </div>
 
@@ -77,14 +77,18 @@ export default function EnhancementEditor({
         </div>
       </div>
 
-      {/* Output format */}
+      {/* Output image format */}
       <div className="space-y-2">
         <label
           htmlFor="enhancement-format"
           className="text-sm font-semibold text-[#121212]"
         >
-          Output format
+          Output Image Format
         </label>
+
+        <p className="text-xs text-[#555555]">
+          Choose the file format for your enhanced image.
+        </p>
 
         <select
           id="enhancement-format"
@@ -105,14 +109,14 @@ export default function EnhancementEditor({
         </select>
       </div>
 
-      {/* Image quality */}
+      {/* Enhanced image output quality */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label
             htmlFor="enhancement-quality"
             className="text-sm font-semibold text-[#121212]"
           >
-            Output quality
+            Image Output Quality
           </label>
 
           <span className="text-sm font-semibold tabular-nums text-[#fb8500]">
@@ -143,9 +147,9 @@ export default function EnhancementEditor({
         </div>
       </div>
 
-      {/* Information */}
+      {/* Processing information */}
       <p className="rounded-xl border border-[#fb8500]/15 bg-[#fff3ec] p-3 text-xs leading-5 text-[#555555]">
-        Higher enhancement scales and quality settings may increase
+        Higher image upscaling scales and quality settings may increase
         processing time and output file size.
       </p>
     </div>

@@ -8,21 +8,13 @@ import {
   useState,
 } from "react";
 
-import {
-  imageEnhancerService,
-} from "@/services/imageEnhancer.service";
+import { imageEnhancerService } from "@/services/imageEnhancer.service";
 
-import type {
-  EnhancementSettings,
-} from "@/components/tools/image-enhancer/EnhancementEditor";
+import type { EnhancementSettings } from "@/components/tools/image-enhancer/EnhancementEditor";
 
-import type {
-  EnhancementResultData,
-} from "@/components/tools/image-enhancer/EnhancementResult";
+import type { EnhancementResultData } from "@/components/tools/image-enhancer/EnhancementResult";
 
-import type {
-  ImageEnhancerStatusType,
-} from "@/components/tools/image-enhancer/ImageEnhancerStatus";
+import type { ImageEnhancerStatusType } from "@/components/tools/image-enhancer/ImageEnhancerStatus";
 
 const POLLING_INTERVAL = 2000;
 const MAX_POLLING_ATTEMPTS = 120;
@@ -32,7 +24,6 @@ const RESULT_RETRY_INTERVAL = 2000;
 
 interface JobState {
   jobId: string;
-  attempts: number;
 }
 
 interface EnhancementResultWithJobId extends EnhancementResultData {
@@ -96,6 +87,7 @@ function normalizeStatus(
   status: unknown
 ): ImageEnhancerStatusType {
   switch (status) {
+    case "uploading":
     case "queued":
     case "processing":
     case "completed":
@@ -139,7 +131,7 @@ export function useImageEnhancer() {
     status === "processing";
 
   /**
-   * Clean up the previous local image preview URL.
+   * Release the previous local preview URL.
    */
   useEffect(() => {
     return () => {
@@ -150,7 +142,7 @@ export function useImageEnhancer() {
   }, [previewUrl]);
 
   /**
-   * Abort active upload when the hook unmounts.
+   * Abort an active upload when the hook unmounts.
    */
   useEffect(() => {
     return () => {
@@ -182,7 +174,7 @@ export function useImageEnhancer() {
   );
 
   /**
-   * Update enhancement settings.
+   * Update image enhancement settings.
    */
   const updateSettings = useCallback(
     (updatedSettings: Partial<EnhancementSettings>) => {
@@ -195,7 +187,7 @@ export function useImageEnhancer() {
   );
 
   /**
-   * Upload image and create an enhancement job.
+   * Upload the selected image and create an enhancement job.
    */
   const enhanceImage = useCallback(async () => {
     if (!file || isLoading) {
@@ -239,10 +231,7 @@ export function useImageEnhancer() {
 
       setStatus(normalizeStatus(response.data.status));
 
-      setJob({
-        jobId,
-        attempts: 0,
-      });
+      setJob({ jobId });
     } catch (err) {
       if (
         controller.signal.aborted ||
@@ -267,10 +256,8 @@ export function useImageEnhancer() {
   }, [file, isLoading]);
 
   /**
-   * Poll enhancement job status.
-   *
-   * One polling loop per job.
-   * Avoids restarting the effect after every status request.
+   * Poll the enhancement job status.
+   * Only one polling loop runs for each job.
    */
   const activeJobId = job?.jobId;
 
@@ -280,6 +267,7 @@ export function useImageEnhancer() {
     }
 
     let cancelled = false;
+
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const controller = new AbortController();
@@ -290,7 +278,10 @@ export function useImageEnhancer() {
       });
     };
 
-    const retrieveResult = async () => {
+    /**
+     * Retrieve the completed enhancement result.
+     */
+    const retrieveResult = async (): Promise<void> => {
       let lastError: unknown;
 
       for (
@@ -381,6 +372,9 @@ export function useImageEnhancer() {
       }
     };
 
+    /**
+     * Check the job status until completion or failure.
+     */
     const poll = async () => {
       let attempts = 0;
       let consecutiveErrors = 0;
@@ -410,8 +404,6 @@ export function useImageEnhancer() {
               return;
             }
 
-            consecutiveErrors = 0;
-
             const jobData = response?.data;
 
             if (!jobData) {
@@ -420,13 +412,14 @@ export function useImageEnhancer() {
               );
             }
 
+            consecutiveErrors = 0;
+
             const currentStatus = normalizeStatus(
               jobData.status
             );
 
             /**
-             * Completed job:
-             * Retrieve the result separately.
+             * Retrieve the result when processing is complete.
              */
             if (currentStatus === "completed") {
               await retrieveResult();
@@ -434,7 +427,7 @@ export function useImageEnhancer() {
             }
 
             /**
-             * Failed job.
+             * Stop polling when the job fails.
              */
             if (currentStatus === "failed") {
               setError(
@@ -449,7 +442,7 @@ export function useImageEnhancer() {
             }
 
             /**
-             * Continue while queued or processing.
+             * Update the current processing status.
              */
             setStatus(currentStatus);
           } catch (err) {
@@ -517,7 +510,7 @@ export function useImageEnhancer() {
   }, [activeJobId]);
 
   /**
-   * Reset the complete enhancer state.
+   * Reset the complete image enhancer state.
    */
   const reset = useCallback(() => {
     uploadControllerRef.current?.abort();
