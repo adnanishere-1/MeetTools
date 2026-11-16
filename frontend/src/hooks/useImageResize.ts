@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,14 +9,13 @@ import {
 } from "react";
 
 import axios from "axios";
-import { toast } from "sonner"; // 👈 Sonner toast imported
+import { toast } from "sonner";
 
 import {
   imageService,
   type ResizeOptions as BaseResizeOptions,
 } from "../services/imageService";
 
-// 👇 Added targetKb property support to ResizeOptions interface
 export interface ResizeOptions extends BaseResizeOptions {
   targetKb?: number;
 }
@@ -28,7 +28,7 @@ type ResizeStatus =
   | "failed";
 
 interface JobResult {
-  status?: string; // 👈 Made optional to fix TypeScript type mismatch with service response
+  status?: string;
   jobId?: string;
   failedReason?: string;
   [key: string]: unknown;
@@ -39,9 +39,16 @@ interface ImageDimensions {
   height: number;
 }
 
-const POLLING_INTERVAL = 2000;
+// Adaptive polling configuration
+const POLLING_INTERVALS = [
+  3000,
+  5000,
+  8000,
+];
 
-// Get original image dimensions
+const MAX_POLLING_ATTEMPTS = 60;
+const MAX_STATUS_RETRIES = 3;
+
 function getImageDimensions(file: File): Promise<ImageDimensions> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -66,7 +73,6 @@ function getImageDimensions(file: File): Promise<ImageDimensions> {
   });
 }
 
-// Calculate dimensions while maintaining aspect ratio
 async function getResizeOptions(
   file: File,
   options: ResizeOptions
@@ -85,7 +91,6 @@ async function getResizeOptions(
     Number.isFinite(options.height) &&
     options.height > 0;
 
-  // No dimensions provided
   if (!hasWidth && !hasHeight) {
     return {
       ...options,
@@ -94,24 +99,16 @@ async function getResizeOptions(
   }
 
   const original = await getImageDimensions(file);
-
   const aspectRatio = original.width / original.height;
 
   let width = options.width;
   let height = options.height;
 
-  // Width is provided: calculate height automatically
   if (hasWidth && !hasHeight) {
     height = Math.round(width! / aspectRatio);
-  }
-
-  // Height is provided: calculate width automatically
-  else if (!hasWidth && hasHeight) {
+  } else if (!hasWidth && hasHeight) {
     width = Math.round(height! * aspectRatio);
-  }
-
-  // Both are provided: keep width and calculate matching height
-  else if (hasWidth && hasHeight) {
+  } else if (hasWidth && hasHeight) {
     height = Math.round(width! / aspectRatio);
   }
 
@@ -143,6 +140,21 @@ function getErrorMessage(
   return fallback;
 }
 
+function isRetryableStatusError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) {
+    return false;
+  }
+
+  const status = error.response?.status;
+
+  return (
+    !status ||
+    status === 408 ||
+    status === 429 ||
+    status >= 500
+  );
+}
+
 export function useImageResize() {
   const [loading, setLoading] = useState(false);
 
@@ -165,7 +177,6 @@ export function useImageResize() {
   const requestIdRef = useRef(0);
   const busyRef = useRef(false);
 
-  // Stop scheduled polling
   const stopPolling = useCallback(() => {
     if (timerRef.current !== null) {
       clearTimeout(timerRef.current);
@@ -173,39 +184,87 @@ export function useImageResize() {
     }
   }, []);
 
-  // Clean up when component unmounts
   useEffect(() => {
     mountedRef.current = true;
 
     return () => {
       mountedRef.current = false;
       requestIdRef.current += 1;
+      busyRef.current = false;
       stopPolling();
     };
   }, [stopPolling]);
 
-  // Poll job status until completed or failed
+  // Adaptive polling with bounded retries and timeout
   const pollJobStatus = useCallback(
     (jobId: string, requestId: number) => {
-      const checkStatus = async () => {
-        if (
-          !mountedRef.current ||
-          requestId !== requestIdRef.current
-        ) {
+      let attempts = 0;
+      let consecutiveErrors = 0;
+
+      const isCurrentRequest = () =>
+        mountedRef.current &&
+        requestId === requestIdRef.current;
+
+      const scheduleNextCheck = (delay: number) => {
+        if (!isCurrentRequest()) {
           return;
         }
 
-        try {
-          const rawData = await imageService.checkJobStatus(jobId);
-          const data = rawData as JobResult; // 👈 Safely mapped to JobResult to resolve data type issue
+        timerRef.current = setTimeout(
+          checkStatus,
+          delay
+        );
+      };
 
-          // Ignore outdated requests
-          if (
-            !mountedRef.current ||
-            requestId !== requestIdRef.current
-          ) {
+      const finishWithError = (message: string) => {
+        if (!isCurrentRequest()) {
+          return;
+        }
+
+        stopPolling();
+
+        setError(message);
+        setStatus("failed");
+        setLoading(false);
+
+        setProgressMessage(
+          "Unable to check image processing status."
+        );
+
+        toast.error("Status check failed", {
+          description: message,
+        });
+
+        busyRef.current = false;
+      };
+
+      const checkStatus = async () => {
+        if (!isCurrentRequest()) {
+          return;
+        }
+
+        timerRef.current = null;
+
+        if (attempts >= MAX_POLLING_ATTEMPTS) {
+          finishWithError(
+            "Image processing timed out. Please try again."
+          );
+          return;
+        }
+
+        attempts += 1;
+
+        try {
+          const rawData =
+            await imageService.checkJobStatus(jobId);
+
+          if (!isCurrentRequest()) {
             return;
           }
+
+          const data = rawData as JobResult;
+
+          consecutiveErrors = 0;
 
           if (data.status === "completed") {
             stopPolling();
@@ -238,7 +297,6 @@ export function useImageResize() {
               "Image processing failed."
             );
 
-            // 🔥 Sonner Toast for Job Failure
             toast.error("Image processing failed", {
               description: failMsg,
             });
@@ -256,48 +314,48 @@ export function useImageResize() {
               : "Background processing your image..."
           );
 
-          // Schedule next check after current request finishes
-          timerRef.current = setTimeout(
-            checkStatus,
-            POLLING_INTERVAL
+          const intervalIndex = Math.min(
+            Math.floor(attempts / 10),
+            POLLING_INTERVALS.length - 1
+          );
+
+          scheduleNextCheck(
+            POLLING_INTERVALS[intervalIndex]
           );
         } catch (err: unknown) {
-          if (
-            !mountedRef.current ||
-            requestId !== requestIdRef.current
-          ) {
+          if (!isCurrentRequest()) {
             return;
           }
 
-          stopPolling();
+          if (
+            isRetryableStatusError(err) &&
+            consecutiveErrors < MAX_STATUS_RETRIES
+          ) {
+            consecutiveErrors += 1;
 
-          const message = getErrorMessage(
-            err,
-            "Error checking job status."
+            scheduleNextCheck(
+              POLLING_INTERVALS[
+                Math.min(
+                  consecutiveErrors - 1,
+                  POLLING_INTERVALS.length - 1
+                )
+              ]
+            );
+
+            return;
+          }
+
+          finishWithError(
+            getErrorMessage(
+              err,
+              "Error checking job status."
+            )
           );
-
-          setError(message);
-          setStatus("failed");
-          setLoading(false);
-
-          setProgressMessage(
-            "Unable to check image processing status."
-          );
-
-          // 🔥 Sonner Toast for Polling Error
-          toast.error("Status check failed", {
-            description: message,
-          });
-
-          busyRef.current = false;
         }
       };
 
-      // First status check after 2 seconds
-      timerRef.current = setTimeout(
-        checkStatus,
-        POLLING_INTERVAL
-      );
+      // First status check after 3 seconds
+      scheduleNextCheck(POLLING_INTERVALS[0]);
     },
     [stopPolling]
   );
@@ -308,13 +366,13 @@ export function useImageResize() {
       file: File,
       options: ResizeOptions
     ): Promise<void> => {
-      // Prevent duplicate submissions
       if (busyRef.current) {
         return;
       }
 
       if (!file) {
         const errMsg = "Please select an image first.";
+
         setError(errMsg);
         setStatus("failed");
         toast.warning(errMsg);
@@ -323,7 +381,6 @@ export function useImageResize() {
 
       busyRef.current = true;
 
-      // Invalidate previous polling request
       requestIdRef.current += 1;
 
       const requestId = requestIdRef.current;
@@ -340,7 +397,6 @@ export function useImageResize() {
       );
 
       try {
-        // Calculate missing dimension automatically
         const finalOptions = await getResizeOptions(
           file,
           options
@@ -353,9 +409,7 @@ export function useImageResize() {
           return;
         }
 
-        setProgressMessage(
-          "Uploading image..."
-        );
+        setProgressMessage("Uploading image...");
 
         const response =
           await imageService.resizeImage(
@@ -384,7 +438,6 @@ export function useImageResize() {
           "Image processing in background..."
         );
 
-        // Start polling the real backend job
         pollJobStatus(String(jobId), requestId);
       } catch (err: unknown) {
         if (
@@ -394,9 +447,9 @@ export function useImageResize() {
           return;
         }
 
-        // 🔥 RATE LIMIT (429) & GENERAL ERROR HANDLING FOR SONNER TOAST
         if (axios.isAxiosError(err)) {
           const status = err.response?.status;
+
           const serverMessage =
             err.response?.data?.error?.message ||
             err.response?.data?.message ||
@@ -408,6 +461,7 @@ export function useImageResize() {
                 serverMessage ||
                 "You have reached your request limit. Please try again later.",
             });
+
             setError("Rate limit reached");
             setStatus("failed");
             setLoading(false);
@@ -429,7 +483,6 @@ export function useImageResize() {
           "Image upload or processing request failed."
         );
 
-        // 🔥 Sonner Toast for Request Failure
         toast.error("Operation failed", {
           description: message,
         });

@@ -608,6 +608,8 @@ export const uploadAndResizeImage = asyncHandler(
 );
 
 // GET /api/v1/images/status/:jobId
+
+// GET /api/v1/images/status/:jobId
 export const getJobResultStatus = asyncHandler(
   async (
     req: ImageRequest,
@@ -615,7 +617,13 @@ export const getJobResultStatus = asyncHandler(
   ) => {
     const jobId = getJobIdParam(req);
 
-    const job = await resizeQueue.getJob(jobId);
+    // Read job status from MongoDB instead of BullMQ Redis.
+    const job = await Job.findOne({
+      _id: jobId,
+      tool: "resize",
+    })
+      .select("status progress outputFiles error")
+      .lean();
 
     if (!job) {
       throw new ApiError(
@@ -624,21 +632,20 @@ export const getJobResultStatus = asyncHandler(
       );
     }
 
-    const state = await job.getState();
-
-    if (state === "failed") {
+    if (job.status === "failed") {
       return res
         .status(STATUS_CODES.OK)
         .json({
           success: false,
           status: "failed",
           message:
+            job.error?.message ||
             "Image processing failed in background worker",
-          failedReason: job.failedReason || null,
+          failedReason: job.error?.message || null,
         });
     }
 
-    if (state !== "completed") {
+    if (job.status !== "completed") {
       return res
         .status(STATUS_CODES.OK)
         .json({
@@ -649,7 +656,7 @@ export const getJobResultStatus = asyncHandler(
         });
     }
 
-    const result = job.returnvalue;
+    const result = job.outputFiles?.[0];
 
     return res
       .status(STATUS_CODES.OK)

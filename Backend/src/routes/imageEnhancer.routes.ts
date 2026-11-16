@@ -101,7 +101,7 @@ const imageEnhancerResultLimiter = rateLimit({
  */
 const imageEnhancerDownloadLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 20,
+  limit: 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   store: createRedisStore("rl:image-enhancer:download:"),
@@ -109,7 +109,7 @@ const imageEnhancerDownloadLimiter = rateLimit({
   message: {
     success: false,
     message:
-      "Too many download requests. Please try again shortly.",
+      "Too many status requests. Please try again shortly.",
   },
 });
 

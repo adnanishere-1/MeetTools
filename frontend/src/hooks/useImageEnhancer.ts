@@ -16,8 +16,8 @@ import type { EnhancementResultData } from "@/components/tools/image-enhancer/En
 
 import type { ImageEnhancerStatusType } from "@/components/tools/image-enhancer/ImageEnhancerStatus";
 
-const POLLING_INTERVAL = 2000;
-const MAX_POLLING_ATTEMPTS = 120;
+const POLLING_INTERVALS = [3000, 5000, 8000];
+const MAX_POLLING_ATTEMPTS = 60;
 const MAX_STATUS_RETRIES = 4;
 const MAX_RESULT_RETRIES = 5;
 const RESULT_RETRY_INTERVAL = 2000;
@@ -269,13 +269,43 @@ export function useImageEnhancer() {
     let cancelled = false;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelWait: (() => void) | undefined;
 
     const controller = new AbortController();
 
+    /**
+     * Wait with proper cancellation support.
+     */
     const wait = (milliseconds: number): Promise<void> => {
       return new Promise((resolve) => {
-        timer = setTimeout(resolve, milliseconds);
+        timer = setTimeout(() => {
+          timer = undefined;
+          cancelWait = undefined;
+          resolve();
+        }, milliseconds);
+
+        cancelWait = () => {
+          if (timer !== undefined) {
+            clearTimeout(timer);
+            timer = undefined;
+          }
+
+          cancelWait = undefined;
+          resolve();
+        };
       });
+    };
+
+    /**
+     * Select a longer interval as polling continues.
+     */
+    const getPollingInterval = (attempts: number): number => {
+      const intervalIndex = Math.min(
+        Math.floor(attempts / 10),
+        POLLING_INTERVALS.length - 1
+      );
+
+      return POLLING_INTERVALS[intervalIndex];
     };
 
     /**
@@ -385,7 +415,7 @@ export function useImageEnhancer() {
           !controller.signal.aborted &&
           attempts < MAX_POLLING_ATTEMPTS
         ) {
-          await wait(POLLING_INTERVAL);
+          await wait(getPollingInterval(attempts));
 
           if (cancelled || controller.signal.aborted) {
             return;
@@ -502,9 +532,11 @@ export function useImageEnhancer() {
     return () => {
       cancelled = true;
       controller.abort();
+      cancelWait?.();
 
       if (timer !== undefined) {
         clearTimeout(timer);
+        timer = undefined;
       }
     };
   }, [activeJobId]);

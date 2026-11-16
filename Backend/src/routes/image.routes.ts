@@ -47,15 +47,13 @@ const resizeImageValidationSchema = {
   },
 } as unknown as Parameters<typeof validate>[0];
 
-// Rate limiting for all image routes.
-router.use(apiLimiter);
-
 // =====================================
 // Resize / Compress
 // =====================================
 
 router.post(
   "/resize",
+  apiLimiter,
   optionalAuthenticate,
   upload.single("image"),
   verifyRealImage,
@@ -69,6 +67,7 @@ router.post(
 
 router.post(
   "/upload",
+  apiLimiter,
   optionalAuthenticate,
   upload.single("image"),
   verifyRealImage,

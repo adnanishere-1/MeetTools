@@ -1,3 +1,4 @@
+
 import {
   Worker,
   type Job as BullJob,
@@ -443,12 +444,12 @@ const processImageJob = async (
   }
 };
 
-// Initialize Worker
+// Initialize MeetTools Resize Worker
 export const imageWorker = new Worker<
   ImageJobData,
   ImageJobResult
 >(
-  "meettools-resize-job",
+  "meettools-resize-queue",
   processImageJob,
   {
     connection: redis,
@@ -459,13 +460,13 @@ export const imageWorker = new Worker<
 // Worker events
 imageWorker.on("ready", () => {
   logger.info(
-    "MeetTools Image Worker connected to Redis."
+    "MeetTools Resize Worker connected to Redis."
   );
 });
 
 imageWorker.on("completed", (job) => {
   logger.info(
-    `MeetTools BullMQ Image Job ${job.id} completed successfully.`
+    `MeetTools Resize Job ${job.id} completed successfully.`
   );
 });
 
@@ -475,28 +476,28 @@ imageWorker.on("failed", (job, error) => {
       err: error,
       jobId: job?.id ?? "unknown",
     },
-    "MeetTools BullMQ Image Job failed"
+    "MeetTools Resize Job failed"
   );
 });
 
 imageWorker.on("error", (error) => {
   logger.error(
     { err: error },
-    "MeetTools Image Worker error"
+    "MeetTools Resize Worker error"
   );
 });
 
 // Graceful shutdown
 export async function closeImageWorker(): Promise<void> {
-  logger.info("Closing MeetTools Image Worker...");
+  logger.info("Closing MeetTools Resize Worker...");
 
   await imageWorker.close();
 
   logger.info(
-    "MeetTools Image Worker closed successfully."
+    "MeetTools Resize Worker closed successfully."
   );
 }
 
 logger.info(
-  "MeetTools Image Worker initialized and waiting for jobs..."
+  "MeetTools Resize Worker initialized and waiting for jobs..."
 );
