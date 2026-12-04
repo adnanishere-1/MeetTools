@@ -27,7 +27,6 @@ import {
   getHtmlPdfConversionStatusController,
 } from "../controllers/htmlPdf.controller.js";
 
-
 import {
   getDocuments,
   getDocumentById,
@@ -36,9 +35,15 @@ import {
 } from "../controllers/document.controller.js";
 
 // Middlewares
-import {optionalAuthenticate} from "../middlewares/optionalAuth.middleware.js";
+import { optionalAuthenticate } from "../middlewares/optionalAuth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
-import { toolLimiter } from "../middlewares/rate-limit.middleware.js";
+
+import {
+  toolLimiter,
+  identityToolHourlyLimiter,
+  identityToolDailyLimiter,
+} from "../middlewares/rate-limit.middleware.js";
+
 import { validate } from "../middlewares/validate.middleware.js";
 
 // Validators
@@ -56,13 +61,23 @@ import {
 const router = Router();
 
 // =====================================
+// Shared Conversion Rate Limiters
+// =====================================
+
+const conversionRateLimiters = [
+  optionalAuthenticate,
+  toolLimiter,
+  identityToolHourlyLimiter,
+  identityToolDailyLimiter,
+];
+
+// =====================================
 // PDF <-> WORD
 // =====================================
 
 router.post(
   "/pdf-word/convert",
-  optionalAuthenticate,
-  toolLimiter,
+  ...conversionRateLimiters,
   upload.single("file"),
   validate(pdfWordConversionSchema),
   createPdfWordConversion
@@ -81,8 +96,7 @@ router.get(
 
 router.post(
   "/jpg-pdf/convert",
-  optionalAuthenticate,
-  toolLimiter,
+  ...conversionRateLimiters,
   upload.single("file"),
   validate(pdfImageConversionSchema),
   createJpgPdfConversion
@@ -101,8 +115,7 @@ router.get(
 
 router.post(
   "/powerpoint-pdf/convert",
-  optionalAuthenticate,
-  toolLimiter,
+  ...conversionRateLimiters,
   upload.single("file"),
   validate(powerPointPdfConversionSchema),
   createPowerPointPdfConversion
@@ -121,8 +134,7 @@ router.get(
 
 router.post(
   "/excel-pdf/convert",
-  optionalAuthenticate,
-  toolLimiter,
+  ...conversionRateLimiters,
   upload.single("file"),
   validate(excelPdfConversionSchema),
   createExcelPdfConversion
@@ -141,8 +153,7 @@ router.get(
 
 router.post(
   "/html-pdf/convert",
-  optionalAuthenticate,
-  toolLimiter,
+  ...conversionRateLimiters,
   upload.single("file"),
   validate(htmlPdfConversionSchema),
   createHtmlPdfConversion
@@ -154,7 +165,6 @@ router.get(
   validate(documentIdSchema),
   getHtmlPdfConversionStatusController
 );
-
 
 // =====================================
 // COMMON DOCUMENT APIs
