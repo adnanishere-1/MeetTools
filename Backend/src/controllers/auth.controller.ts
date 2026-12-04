@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -10,6 +11,52 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { STATUS_CODES } from "../utils/statusCodes.js";
 import { sendEmail } from "../utils/email.js";
+
+import {
+  deleteCache,
+} from "../service/cache.service.js";
+
+import {
+  hashCacheValue,
+} from "../config/cacheKey.js";
+
+// ==========================================
+// Cache Invalidation
+// ==========================================
+
+const ADMIN_DASHBOARD_CACHE_KEY =
+  "meettools:v1:admin:dashboard-stats";
+
+async function invalidateAuthRelatedCaches(
+  userId?: string
+): Promise<void> {
+  try {
+    // Admin dashboard contains global user and activity stats.
+    await deleteCache(ADMIN_DASHBOARD_CACHE_KEY);
+  } catch (error) {
+    console.error(
+      "[Auth] Admin dashboard cache invalidation failed:",
+      error
+    );
+  }
+
+  if (!userId) return;
+
+  try {
+    const ownerCacheId = `user:${userId}`;
+    const ownerHash = hashCacheValue(ownerCacheId);
+
+    const activityCacheKey =
+      `meettools:v1:activity:${ownerHash}:limit:50`;
+
+    await deleteCache(activityCacheKey);
+  } catch (error) {
+    console.error(
+      "[Auth] User activity cache invalidation failed:",
+      error
+    );
+  }
+}
 
 // ==========================================
 // Types
@@ -44,8 +91,6 @@ interface OTPBody {
 // Authentication Cookie Configuration
 // ==========================================
 
-// Keep the cookie name and options identical for login and logout.
-// A successful login replaces the same cookie in this browser profile.
 const AUTH_COOKIE_NAME = "meettools_token";
 
 const AUTH_COOKIE_OPTIONS = {
@@ -91,7 +136,6 @@ const getRequestBody = <T>(req: Request): T => {
   return req.body as T;
 };
 
-// FIXED: Correct email regex
 const isValidEmail = (email: string): boolean => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
@@ -308,6 +352,11 @@ export const register = asyncHandler(
       ipAddress: clientIp,
     });
 
+    // Invalidate dashboard and user activity caches.
+    await invalidateAuthRelatedCaches(
+      String(user._id)
+    );
+
     // Admin registration
     if (adminKeyMatched) {
       return res
@@ -440,6 +489,9 @@ export const verifyOTP = asyncHandler(
     user.otpExpiresAt = undefined;
 
     await user.save();
+
+    // Verified user count in admin dashboard has changed.
+    await invalidateAuthRelatedCaches();
 
     return res
       .status(STATUS_CODES.OK)
@@ -612,8 +664,6 @@ export const login = asyncHandler(
       }
     );
 
-    // Setting the same cookie name/path replaces the previous
-    // account's token in this browser profile.
     res.cookie(
       AUTH_COOKIE_NAME,
       token,
@@ -632,6 +682,11 @@ export const login = asyncHandler(
       ipAddress: clientIp,
     });
 
+    // Invalidate this user's activity and dashboard caches.
+    await invalidateAuthRelatedCaches(
+      String(user._id)
+    );
+
     // Login response
     return res
       .status(STATUS_CODES.OK)
@@ -649,8 +704,6 @@ export const login = asyncHandler(
 
 export const logout = asyncHandler(
   async (_req: Request, res: Response) => {
-    // Use the same cookie name and matching scope/options
-    // as login so the browser removes the correct cookie.
     res.clearCookie(
       AUTH_COOKIE_NAME,
       {

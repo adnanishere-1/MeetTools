@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -57,6 +56,16 @@ interface UserResponse {
   };
 }
 
+// Jobs history cache: 120 seconds
+const JOBS_CACHE_TTL = 120 * 1000;
+
+interface JobsCacheEntry {
+  jobs: JobItem[];
+  expiresAt: number;
+}
+
+const jobsCache = new Map<string, JobsCacheEntry>();
+
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     return (
@@ -113,20 +122,47 @@ export default function DashboardPage() {
         setJobsLoading(true);
 
         try {
-          const jobsResponse = await API.get<JobsResponse>(
-            "/jobs"
-          );
+          const userId = user?._id;
+          const cachedEntry = userId
+            ? jobsCache.get(userId)
+            : undefined;
 
-          if (cancelled) return;
+          // Use cached jobs if cache is still valid.
+          if (
+            cachedEntry &&
+            cachedEntry.expiresAt > Date.now()
+          ) {
+            setJobs(cachedEntry.jobs);
+          } else {
+            // Remove expired cache.
+            if (userId) {
+              jobsCache.delete(userId);
+            }
 
-          const fetchedJobs =
-            jobsResponse.data?.jobs ??
-            jobsResponse.data?.data?.jobs ??
-            [];
+            const jobsResponse =
+              await API.get<JobsResponse>("/jobs");
 
-          setJobs(
-            Array.isArray(fetchedJobs) ? fetchedJobs : []
-          );
+            if (cancelled) return;
+
+            const fetchedJobs =
+              jobsResponse.data?.jobs ??
+              jobsResponse.data?.data?.jobs ??
+              [];
+
+            const validJobs = Array.isArray(fetchedJobs)
+              ? fetchedJobs
+              : [];
+
+            setJobs(validJobs);
+
+            // Save jobs in cache for 120 seconds.
+            if (userId) {
+              jobsCache.set(userId, {
+                jobs: validJobs,
+                expiresAt: Date.now() + JOBS_CACHE_TTL,
+              });
+            }
+          }
         } catch (jobsError: unknown) {
           if (cancelled) return;
 
@@ -200,9 +236,23 @@ export default function DashboardPage() {
     try {
       await API.delete(`/jobs/${id}`);
 
-      setJobs((previousJobs) =>
-        previousJobs.filter((job) => job._id !== id)
-      );
+      setJobs((previousJobs) => {
+        const updatedJobs = previousJobs.filter(
+          (job) => job._id !== id
+        );
+
+        // Update cached jobs after successful deletion.
+        for (const [userId, entry] of jobsCache.entries()) {
+          jobsCache.set(userId, {
+            ...entry,
+            jobs: entry.jobs.filter(
+              (job) => job._id !== id
+            ),
+          });
+        }
+
+        return updatedJobs;
+      });
     } catch (deleteError: unknown) {
       console.error("Failed to delete job:", deleteError);
 

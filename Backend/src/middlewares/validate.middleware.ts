@@ -80,9 +80,10 @@ export function validate(
     next: NextFunction
   ): void => {
     try {
-      // Never continue with an absent JSON body.
+      // Require a body only for direct (unwrapped) body validation.
       if (
         source === "body" &&
+        !wrapped &&
         (req.body === undefined || req.body === null)
       ) {
         next(

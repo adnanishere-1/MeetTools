@@ -9,6 +9,9 @@ import { redis } from "../config/redis.js";
 import { Job } from "../models/Job.model.js";
 import { logger } from "../utils/logger.js";
 
+import { hashCacheValue } from "../config/cacheKey.js";
+import { deleteCacheByPattern } from "../service/cache.service.js";
+
 // Types
 interface ImageTransformations {
   width?: number | string;
@@ -53,6 +56,32 @@ interface ProcessedImage {
   fileSize: number;
   width?: number;
   height?: number;
+}
+
+// Invalidate only the history cache belonging to this user.
+async function invalidateImageHistoryCache(
+  userId: string
+): Promise<void> {
+  try {
+    if (!userId?.trim()) {
+      return;
+    }
+
+    const ownerCacheId = `user:${userId}`;
+    const ownerHash = hashCacheValue(ownerCacheId);
+
+    await deleteCacheByPattern(
+      `meettools:v1:history:${ownerHash}:*`
+    );
+  } catch (error) {
+    logger.error(
+      {
+        err: error,
+        userId,
+      },
+      "Failed to invalidate image history cache"
+    );
+  }
 }
 
 // Validate dimensions and quality
@@ -360,6 +389,8 @@ const processImageJob = async (
       },
     });
 
+    await invalidateImageHistoryCache(userId);
+
     await job.updateProgress(20);
 
     const processedImage = await createProcessedImage(
@@ -404,6 +435,8 @@ const processImageJob = async (
       },
     });
 
+    await invalidateImageHistoryCache(userId);
+
     await job.updateProgress(100);
 
     logger.info(
@@ -419,6 +452,8 @@ const processImageJob = async (
             status: "failed",
           },
         });
+
+        await invalidateImageHistoryCache(userId);
       }
     } catch (databaseError) {
       logger.error(

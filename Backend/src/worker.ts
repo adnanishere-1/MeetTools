@@ -139,6 +139,16 @@ function buildTransformations(
 }
 
 // =====================================
+// Download URL Helper
+// =====================================
+
+function getImageKitDownloadUrl(fileUrl: string): string {
+  const downloadUrl = new URL(fileUrl);
+  downloadUrl.searchParams.set("ik-attachment", "true");
+  return downloadUrl.toString();
+}
+
+// =====================================
 // Background Worker
 // =====================================
 
@@ -224,6 +234,9 @@ async function startWorker(): Promise<void> {
             ? Number(transformations.height)
             : undefined;
 
+        const downloadUrl =
+          getImageKitDownloadUrl(finalOutputUrl);
+
         const result = {
           success: true,
 
@@ -232,7 +245,7 @@ async function startWorker(): Promise<void> {
             `resized_${bullJob.id ?? Date.now()}`,
 
           url: finalOutputUrl,
-          downloadUrl: finalOutputUrl,
+          downloadUrl,
 
           fileName:
             originalFileName ||

@@ -400,7 +400,7 @@ export async function refundDailyQuota(
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           session,
         },
       );

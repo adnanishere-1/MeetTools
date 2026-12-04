@@ -11,6 +11,18 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { STATUS_CODES } from "../utils/statusCodes.js";
 
+import {
+  getCache,
+  setCache,
+  deleteCache,
+} from "../service/cache.service.js";
+
+// =====================================
+// Cache Configuration
+// =====================================
+
+const PRESETS_CACHE_TTL = 120;
+
 // =====================================
 // Helpers
 // =====================================
@@ -37,6 +49,23 @@ const getAuthenticatedUserId = (
   }
 
   return userId;
+};
+
+const getPresetsCacheKey = (userId: string): string => {
+  return `meettools:v1:presets:user:${userId}`;
+};
+
+const invalidatePresetsCache = async (
+  userId: string
+): Promise<void> => {
+  try {
+    await deleteCache(getPresetsCacheKey(userId));
+  } catch (error) {
+    console.error(
+      "[PresetController] Presets cache invalidation failed:",
+      error
+    );
+  }
 };
 
 const isDuplicateKeyError = (
@@ -127,6 +156,9 @@ export const createPreset = asyncHandler(
         });
       }
 
+      // Invalidate this user's presets cache after successful creation.
+      await invalidatePresetsCache(userId);
+
       return res
         .status(STATUS_CODES.CREATED)
         .json({
@@ -160,6 +192,21 @@ export const getUserPresets = asyncHandler(
   ) => {
     const userId = getAuthenticatedUserId(req);
 
+    const cacheKey = getPresetsCacheKey(userId);
+
+    // Redis cache lookup
+    const cachedResult = await getCache<{
+      success: boolean;
+      count: number;
+      presets: unknown[];
+    }>(cacheKey);
+
+    if (cachedResult) {
+      return res
+        .status(STATUS_CODES.OK)
+        .json(cachedResult);
+    }
+
     const presets = await Preset.find({
       userId,
     })
@@ -168,13 +215,22 @@ export const getUserPresets = asyncHandler(
       })
       .lean();
 
+    const responseData = {
+      success: true,
+      count: presets.length,
+      presets,
+    };
+
+    // Redis cache write - 120 seconds
+    await setCache(
+      cacheKey,
+      responseData,
+      PRESETS_CACHE_TTL
+    );
+
     return res
       .status(STATUS_CODES.OK)
-      .json({
-        success: true,
-        count: presets.length,
-        presets,
-      });
+      .json(responseData);
   }
 );
 
@@ -214,6 +270,9 @@ export const deletePreset = asyncHandler(
         "Preset not found"
       );
     }
+
+    // Invalidate this user's presets cache after successful deletion.
+    await invalidatePresetsCache(userId);
 
     return res
       .status(STATUS_CODES.OK)

@@ -24,7 +24,6 @@ const publicKey = getRequiredEnv("IMAGEKIT_PUBLIC_KEY");
 const privateKey = getRequiredEnv("IMAGEKIT_PRIVATE_KEY");
 const rawUrlEndpoint = getRequiredEnv("IMAGEKIT_URL_ENDPOINT");
 
-// Validate URL endpoint.
 let urlEndpoint: string;
 
 try {
@@ -51,20 +50,36 @@ export const imagekit = new ImageKit({
   urlEndpoint,
 });
 
-logger.info(
-  "ImageKit configuration initialized successfully."
-);
+logger.info("ImageKit configuration initialized successfully.");
 
 // =====================================
 // Helper Functions
 // =====================================
 
-function getErrorMessage(error: unknown): string {
+function getErrorDetails(error: unknown): {
+  message: string;
+  code?: string;
+  status?: number;
+} {
   if (error instanceof Error) {
-    return error.message;
+    const details = error as Error & {
+      code?: string;
+      status?: number;
+      response?: {
+        status?: number;
+      };
+    };
+
+    return {
+      message: details.message,
+      code: details.code,
+      status: details.status ?? details.response?.status,
+    };
   }
 
-  return String(error);
+  return {
+    message: String(error),
+  };
 }
 
 function validateFileName(fileName: string): string {
@@ -117,6 +132,37 @@ function validateFolder(folder: string): string {
   return normalizedFolder;
 }
 
+function isRetryableError(error: unknown): boolean {
+  const details = getErrorDetails(error);
+
+  const retryableCodes = [
+    "ECONNRESET",
+    "ETIMEDOUT",
+    "ECONNABORTED",
+    "EAI_AGAIN",
+    "ENOTFOUND",
+    "EPIPE",
+  ];
+
+  const retryableStatuses = [
+    408,
+    429,
+    500,
+    502,
+    503,
+    504,
+  ];
+
+  return (
+    retryableCodes.includes(details.code ?? "") ||
+    retryableStatuses.includes(details.status ?? 0)
+  );
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 // =====================================
 // Upload File to ImageKit
 // =====================================
@@ -135,36 +181,77 @@ export async function uploadToImageKit(
   const safeFileName = validateFileName(fileName);
   const safeFolder = validateFolder(folder);
 
-  try {
-    logger.info(
-      `Uploading file to ImageKit: ${safeFileName}`
-    );
+  const MAX_ATTEMPTS = 3;
 
-    const response = await imagekit.upload({
-      file: fileBuffer,
-      fileName: safeFileName,
-      folder: safeFolder,
-      useUniqueFileName: true,
-    });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      logger.info(
+        {
+          fileName: safeFileName,
+          attempt,
+          maxAttempts: MAX_ATTEMPTS,
+        },
+        "Uploading file to ImageKit"
+      );
 
-    logger.info(
-      `File uploaded successfully to ImageKit: ${response.fileId}`
-    );
-
-    return response;
-  } catch (error: unknown) {
-    logger.error(
-      {
-        err: error,
+      const response = await imagekit.upload({
+        file: fileBuffer,
         fileName: safeFileName,
-      },
-      "ImageKit upload failed"
-    );
+        folder: safeFolder,
+        useUniqueFileName: true,
+      });
 
-    throw new Error(
-      `Failed to upload image to ImageKit: ${getErrorMessage(error)}`
-    );
+      logger.info(
+        {
+          fileName: safeFileName,
+          fileId: response.fileId,
+        },
+        "File uploaded successfully to ImageKit"
+      );
+
+      return response;
+    } catch (error: unknown) {
+      const details = getErrorDetails(error);
+
+      const shouldRetry =
+        attempt < MAX_ATTEMPTS &&
+        isRetryableError(error);
+
+      logger.error(
+        {
+          fileName: safeFileName,
+          attempt,
+          maxAttempts: MAX_ATTEMPTS,
+          errorCode: details.code,
+          status: details.status,
+          errorMessage: details.message,
+          retrying: shouldRetry,
+        },
+        "ImageKit upload failed"
+      );
+
+      if (!shouldRetry) {
+        throw new Error(
+          `Failed to upload file to ImageKit: ${details.message}`
+        );
+      }
+
+      const delay = attempt * 1500;
+
+      logger.warn(
+        {
+          fileName: safeFileName,
+          nextAttempt: attempt + 1,
+          retryDelayMs: delay,
+        },
+        "Retrying ImageKit upload"
+      );
+
+      await wait(delay);
+    }
   }
+
+  throw new Error("ImageKit upload failed after all retry attempts.");
 }
 
 // =====================================
@@ -184,19 +271,26 @@ export async function deleteFromImageKit(
     await imagekit.deleteFile(normalizedFileId);
 
     logger.info(
-      `Successfully deleted ImageKit file: ${normalizedFileId}`
+      {
+        fileId: normalizedFileId,
+      },
+      "Successfully deleted ImageKit file"
     );
   } catch (error: unknown) {
+    const details = getErrorDetails(error);
+
     logger.error(
       {
-        err: error,
         fileId: normalizedFileId,
+        errorCode: details.code,
+        status: details.status,
+        errorMessage: details.message,
       },
       "ImageKit file deletion failed"
     );
 
     throw new Error(
-      `Failed to delete image from ImageKit: ${getErrorMessage(error)}`
+      `Failed to delete file from ImageKit: ${details.message}`
     );
   }
 }

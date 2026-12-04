@@ -1,12 +1,7 @@
 
 "use client";
 
-import React, {
-  useState,
-  useEffect,
-  useRef,
-} from "react";
-
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "@/components/layout/Navbar";
 
 import {
@@ -14,58 +9,13 @@ import {
   UploadSimpleIcon,
   ArrowLeftIcon,
   SlidersHorizontalIcon,
-  FileTextIcon,
-  FilePdfIcon,
-  FileArchiveIcon,
-  WrenchIcon,
-  ImagesIcon,
-  CropIcon as CropToolIcon,
-  PaintBrushIcon,
-  ArrowsClockwiseIcon,
-  FileMinusIcon,
-  FilePlusIcon,
-  MagicWandIcon,
   ShieldCheckIcon,
-  LightningIcon,
-  SparkleIcon,
+  DownloadSimpleIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 import Link from "next/link";
 import { useImageResize } from "@/hooks/useImageResize";
 import { toast } from "sonner";
-
-const upcomingToolsSections = [
-  {
-    sectionTitle: "PDF Tools",
-    sectionIcon: FilePdfIcon,
-    tools: [
-      { name: "PDF Converter", description: "Convert images & documents to PDF instantly.", icon: FileTextIcon, badge: "Coming Soon" },
-      { name: "PDF Merge", description: "Combine multiple PDFs into one clean file.", icon: FilePlusIcon, badge: "On the Way" },
-      { name: "PDF Split", description: "Extract pages or split a PDF by page ranges.", icon: FileMinusIcon, badge: "Coming Soon" },
-      { name: "PDF Compress", description: "Shrink PDF size without losing quality.", icon: FileArchiveIcon, badge: "In Progress" },
-    ],
-  },
-  {
-    sectionTitle: "Image Tools",
-    sectionIcon: ImagesIcon,
-    tools: [
-      { name: "AI Image Enhancer", description: "Upscale and enhance image quality with AI.", icon: MagicWandIcon, badge: "Coming Soon" },
-      { name: "Image Compressor", description: "Reduce image size up to 90% lossless.", icon: LightningIcon, badge: "On the Way" },
-      { name: "Background Remover", description: "Remove backgrounds automatically in seconds.", icon: PaintBrushIcon, badge: "Coming Soon" },
-      { name: "Smart Crop", description: "Auto-crop images for social media presets.", icon: CropToolIcon, badge: "In Progress" },
-    ],
-  },
-  {
-    sectionTitle: "Compression & Archive",
-    sectionIcon: FileArchiveIcon,
-    tools: [
-      { name: "Bulk ZIP Compressor", description: "Compress many files into a single ZIP.", icon: FileArchiveIcon, badge: "Coming Soon" },
-      { name: "Batch Format Converter", description: "Compress many files into a single ZIP.", icon: ArrowsClockwiseIcon, badge: "On the Way" },
-      { name: "Document Optimizer", description: "Optimize docs for web & email sharing.", icon: ShieldCheckIcon, badge: "Coming Soon" },
-      { name: "Video Compressor", description: "Lightweight video compression online.", icon: SparkleIcon, badge: "Planned" },
-    ],
-  },
-];
 
 interface CompletedResizeResult {
   status: string;
@@ -87,13 +37,8 @@ interface OriginalImageDetails {
 }
 
 function ImageResizeToolContent() {
-  const [activeToolTab, setActiveToolTab] =
-    useState<"resize" | "coming-soon">("resize");
-
   const [file, setFile] = useState<File | null>(null);
-
-  const [previewImage, setPreviewImage] =
-    useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const [width, setWidth] = useState("800");
   const [height, setHeight] = useState("600");
@@ -103,20 +48,16 @@ function ImageResizeToolContent() {
   >("webp");
 
   const [quality, setQuality] = useState("90");
-
-  const [maintainAspectRatio, setMaintainAspectRatio] =
-    useState(true);
-
-  const [targetFileSizeKB, setTargetFileSizeKB] =
-    useState("");
+  const [maintainAspectRatio, setMaintainAspectRatio] = useState(true);
+  const [targetFileSizeKB, setTargetFileSizeKB] = useState("");
 
   const [originalDetails, setOriginalDetails] =
     useState<OriginalImageDetails | null>(null);
 
-  const [isDownloading, setIsDownloading] =
-    useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const lastHookError = useRef<string | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const {
     handleResize,
@@ -126,8 +67,6 @@ function ImageResizeToolContent() {
     error,
     resetResize,
   } = useImageResize();
-
-  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!error) {
@@ -149,6 +88,15 @@ function ImageResizeToolContent() {
       resultRef.current?.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
+      });
+    }
+  }, [result]);
+
+  useEffect(() => {
+    if (result?.status === "completed") {
+      toast.success("Image processed successfully", {
+        description: "Your resized image is ready to download.",
+        id: "resize-completed",
       });
     }
   }, [result]);
@@ -220,13 +168,8 @@ function ImageResizeToolContent() {
       100
     );
 
-    const numericWidth = width
-      ? Number(width)
-      : undefined;
-
-    const numericHeight = height
-      ? Number(height)
-      : undefined;
+    const numericWidth = width ? Number(width) : undefined;
+    const numericHeight = height ? Number(height) : undefined;
 
     const numericTargetSizeKB = targetFileSizeKB
       ? Number(targetFileSizeKB)
@@ -246,11 +189,9 @@ function ImageResizeToolContent() {
 
     if (
       (numericWidth !== undefined &&
-        (!Number.isInteger(numericWidth) ||
-          numericWidth <= 0)) ||
+        (!Number.isInteger(numericWidth) || numericWidth <= 0)) ||
       (numericHeight !== undefined &&
-        (!Number.isInteger(numericHeight) ||
-          numericHeight <= 0))
+        (!Number.isInteger(numericHeight) || numericHeight <= 0))
     ) {
       toast.warning("Invalid dimensions", {
         description: "Width and height must be positive whole numbers.",
@@ -278,14 +219,7 @@ function ImageResizeToolContent() {
     url: string,
     filename: string
   ) => {
-    if (!url) {
-      toast.error("Download unavailable", {
-        description: "The processed image link is missing.",
-      });
-      return;
-    }
-
-    if (isDownloading) return;
+    if (!url || isDownloading) return;
 
     let downloadUrl: URL;
 
@@ -317,6 +251,7 @@ function ImageResizeToolContent() {
       }
 
       const blob = await response.blob();
+
       blobUrl = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
@@ -327,7 +262,7 @@ function ImageResizeToolContent() {
       link.click();
       link.remove();
 
-      toast.success("Download started");
+      toast.success("Download started successfully");
     } catch {
       if (downloadUrl.origin !== window.location.origin) {
         window.open(
@@ -348,10 +283,16 @@ function ImageResizeToolContent() {
     } finally {
       if (blobUrl) {
         const urlToRevoke = blobUrl;
-        window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 1500);
+
+        window.setTimeout(() => {
+          URL.revokeObjectURL(urlToRevoke);
+        }, 10000);
       }
 
-      setIsDownloading(false);
+      // Small delay prevents a quick loading flicker
+      window.setTimeout(() => {
+        setIsDownloading(false);
+      }, 700);
     }
   };
 
@@ -367,15 +308,6 @@ function ImageResizeToolContent() {
     setWidth("800");
     setHeight("600");
   };
-
-  useEffect(() => {
-    if (result?.status === "completed") {
-      toast.success("Image processed successfully", {
-        description: "Your resized image is ready to download.",
-        id: "resize-completed",
-      });
-    }
-  }, [result]);
 
   const completedResult =
     result?.status === "completed"
@@ -414,439 +346,377 @@ function ImageResizeToolContent() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 mb-6 bg-[#fff3ec] p-1.5 rounded-2xl border border-[#fb8500]/20 w-fit">
-            <button
-              type="button"
-              onClick={() => setActiveToolTab("resize")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeToolTab === "resize"
-                  ? "bg-[#fb8500] text-white shadow-md"
-                  : "text-[#555555] hover:text-[#fb8500]"
-                }`}
-            >
-              Resize & Format
-            </button>
+          {!file ? (
+            <label className="border-2 border-dashed border-[#fb8500]/40 hover:border-[#fb8500] rounded-3xl p-12 flex flex-col items-center justify-center cursor-pointer bg-[#fff3ec]/30 transition-all group">
+              <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl mb-4 group-hover:scale-110 transition-transform">
+                <UploadSimpleIcon size={32} weight="duotone" />
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveToolTab("coming-soon")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeToolTab === "coming-soon"
-                  ? "bg-[#fb8500] text-white shadow-md"
-                  : "text-[#555555] hover:text-[#fb8500]"
-                }`}
-            >
-              Coming Soon Tools
-            </button>
-          </div>
+              <span className="text-base font-bold text-[#121212] mb-1">
+                Click to upload image
+              </span>
 
-          {activeToolTab === "resize" ? (
-            <>
-              {!file ? (
-                <label className="border-2 border-dashed border-[#fb8500]/40 hover:border-[#fb8500] rounded-3xl p-12 flex flex-col items-center justify-center cursor-pointer bg-[#fff3ec]/30 transition-all group">
-                  <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl mb-4 group-hover:scale-110 transition-transform">
-                    <UploadSimpleIcon size={32} weight="duotone" />
-                  </div>
+              <span className="text-xs text-[#777777]">
+                PNG, JPG, WEBP, or AVIF supported
+              </span>
 
-                  <span className="text-base font-bold text-[#121212] mb-1">
-                    Click to upload image
-                  </span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </label>
+          ) : (
+            <div className="space-y-6">
+              <div className="flex flex-col md:flex-row gap-8 items-center bg-[#fff3ec]/40 p-6 rounded-2xl border border-[#fb8500]/20">
+                <div className="w-full md:w-1/2 flex justify-center">
+                  {previewImage && (
+                    <img
+                      src={previewImage}
+                      alt={`Preview of uploaded image: ${file.name}`}
+                      className="max-h-60 object-contain rounded-xl shadow-md border border-[#fb8500]/20"
+                    />
+                  )}
+                </div>
 
-                  <span className="text-xs text-[#777777]">
-                    PNG, JPG, WEBP, or AVIF supported
-                  </span>
-
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/avif"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                </label>
-              ) : (
-                <div className="space-y-6">
-                  <div className="flex flex-col md:flex-row gap-8 items-center bg-[#fff3ec]/40 p-6 rounded-2xl border border-[#fb8500]/20">
-                    <div className="w-full md:w-1/2 flex justify-center">
-                      {previewImage && (
-                        <img
-                          src={previewImage}
-                        alt={`Preview of uploaded image: ${file?.name || "selected image"}`}
-                          className="max-h-60 object-contain rounded-xl shadow-md border border-[#fb8500]/20"
-                        />
-                      )}
-                    </div>
-
-                    <div className="w-full md:w-1/2 space-y-4">
-                      {originalDetails && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-white rounded-xl border border-[#fb8500]/20">
-                          <div>
-                            <p className="text-[10px] font-bold text-[#777777] uppercase">
-                              Original dimensions
-                            </p>
-                            <p className="text-xs font-black text-[#121212]">
-                              {originalDetails.width} × {originalDetails.height} px
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-[10px] font-bold text-[#777777] uppercase">
-                              Original size
-                            </p>
-                            <p className="text-xs font-black text-[#121212]">
-                              {(originalDetails.fileSize / 1024).toFixed(1)} KB
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-[10px] font-bold text-[#777777] uppercase">
-                              Original format
-                            </p>
-                            <p className="text-xs font-black text-[#121212]">
-                              {originalDetails.format.replace("image/", "").toUpperCase()}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-[10px] font-bold text-[#777777] uppercase">
-                              File name
-                            </p>
-                            <p
-                              className="text-xs font-black text-[#121212] truncate"
-                              title={file?.name}
-                            >
-                              {file?.name}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
-                            Width (px)
-                          </label>
-
-                          <input
-                            type="number"
-                            min="1"
-                            value={width}
-                            onChange={(e) => {
-                              const nextWidth = e.target.value;
-                              setWidth(nextWidth);
-
-                              if (
-                                maintainAspectRatio &&
-                                originalDetails &&
-                                Number(nextWidth) > 0
-                              ) {
-                                const ratio =
-                                  originalDetails.width / originalDetails.height;
-
-                                setHeight(
-                                  String(
-                                    Math.max(
-                                      1,
-                                      Math.round(Number(nextWidth) / ratio)
-                                    )
-                                  )
-                                );
-                              }
-                            }}
-                            placeholder="e.g. 800"
-                            className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
-                            Height (px)
-                          </label>
-
-                          <input
-                            type="number"
-                            min="1"
-                            value={height}
-                            onChange={(e) => {
-                              const nextHeight = e.target.value;
-                              setHeight(nextHeight);
-
-                              if (
-                                maintainAspectRatio &&
-                                originalDetails &&
-                                Number(nextHeight) > 0
-                              ) {
-                                const ratio =
-                                  originalDetails.width / originalDetails.height;
-
-                                setWidth(
-                                  String(
-                                    Math.max(
-                                      1,
-                                      Math.round(Number(nextHeight) * ratio)
-                                    )
-                                  )
-                                );
-                              }
-                            }}
-                            placeholder="e.g. 600"
-                            className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
-                          />
-                        </div>
-                      </div>
-
-                      <label className="flex items-center gap-2 text-xs font-bold text-[#333333]">
-                        <input
-                          type="checkbox"
-                          checked={maintainAspectRatio}
-                          onChange={(e) =>
-                            setMaintainAspectRatio(e.target.checked)
-                          }
-                          className="accent-[#fb8500]"
-                        />
-                        Maintain aspect ratio
-                      </label>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
-                            Format
-                          </label>
-
-                          <select
-                            value={format}
-                            onChange={(e) =>
-                              setFormat(
-                                e.target.value as
-                                | "jpeg"
-                                | "png"
-                                | "webp"
-                                | "avif"
-                              )
-                            }
-                            className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
-                          >
-                            <option value="webp">WebP</option>
-                            <option value="jpeg">JPEG</option>
-                            <option value="png">PNG</option>
-                            <option value="avif">AVIF</option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
-                            Quality (10-100)
-                          </label>
-
-                          <input
-                            type="number"
-                            min="10"
-                            max="100"
-                            value={quality}
-                            onChange={(e) => setQuality(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
-                          />
-                        </div>
+                <div className="w-full md:w-1/2 space-y-4">
+                  {originalDetails && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-white rounded-xl border border-[#fb8500]/20">
+                      <div>
+                        <p className="text-[10px] font-bold text-[#777777] uppercase">
+                          Original dimensions
+                        </p>
+                        <p className="text-xs font-black text-[#121212]">
+                          {originalDetails.width} × {originalDetails.height} px
+                        </p>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
-                          Target file size (KB) — optional
-                        </label>
+                        <p className="text-[10px] font-bold text-[#777777] uppercase">
+                          Original size
+                        </p>
+                        <p className="text-xs font-black text-[#121212]">
+                          {(originalDetails.fileSize / 1024).toFixed(1)} KB
+                        </p>
+                      </div>
 
-                        <input
-                          type="number"
-                          min="1"
-                          max="102400"
-                          value={targetFileSizeKB}
-                          onChange={(e) =>
-                            setTargetFileSizeKB(e.target.value)
+                      <div>
+                        <p className="text-[10px] font-bold text-[#777777] uppercase">
+                          Original format
+                        </p>
+                        <p className="text-xs font-black text-[#121212]">
+                          {originalDetails.format.replace("image/", "").toUpperCase()}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] font-bold text-[#777777] uppercase">
+                          File name
+                        </p>
+                        <p
+                          className="text-xs font-black text-[#121212] truncate"
+                          title={file.name}
+                        >
+                          {file.name}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
+                        Width (px)
+                      </label>
+
+                      <input
+                        type="number"
+                        min="1"
+                        value={width}
+                        onChange={(e) => {
+                          const nextWidth = e.target.value;
+                          setWidth(nextWidth);
+
+                          if (
+                            maintainAspectRatio &&
+                            originalDetails &&
+                            Number(nextWidth) > 0
+                          ) {
+                            const ratio =
+                              originalDetails.width / originalDetails.height;
+
+                            setHeight(
+                              String(
+                                Math.max(
+                                  1,
+                                  Math.round(Number(nextWidth) / ratio)
+                                )
+                              )
+                            );
                           }
-                          placeholder="e.g. 200"
-                          className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
-                        />
-                      </div>
+                        }}
+                        placeholder="e.g. 800"
+                        className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
+                      />
+                    </div>
 
-                      <button
-                        type="button"
-                        onClick={handleExecuteResize}
-                        disabled={loading}
-                        className="w-full py-3.5 bg-[#fb8500] hover:bg-[#e07600] text-white font-bold rounded-xl transition-all shadow-lg shadow-[#fb8500]/30 flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
-                      >
-                        <SlidersHorizontalIcon size={18} weight="bold" />
+                    <div>
+                      <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
+                        Height (px)
+                      </label>
 
-                        {loading
-                          ? "Processing Background Job..."
-                          : "Resize & Compress Image"}
-                      </button>
+                      <input
+                        type="number"
+                        min="1"
+                        value={height}
+                        onChange={(e) => {
+                          const nextHeight = e.target.value;
+                          setHeight(nextHeight);
 
-                      <button
-                        type="button"
-                        onClick={handleChangeImage}
-                        disabled={loading}
-                        className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-[#555555] font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
-                      >
-                        Upload Different Image
-                      </button>
+                          if (
+                            maintainAspectRatio &&
+                            originalDetails &&
+                            Number(nextHeight) > 0
+                          ) {
+                            const ratio =
+                              originalDetails.width / originalDetails.height;
+
+                            setWidth(
+                              String(
+                                Math.max(
+                                  1,
+                                  Math.round(Number(nextHeight) * ratio)
+                                )
+                              )
+                            );
+                          }
+                        }}
+                        placeholder="e.g. 600"
+                        className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
+                      />
                     </div>
                   </div>
-                </div>
-              )}
 
-              {loading && (
-                <div className="mt-6 p-6 bg-orange-50 border border-orange-200 rounded-2xl text-center space-y-2">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#fb8500] mx-auto" />
+                  <label className="flex items-center gap-2 text-xs font-bold text-[#333333]">
+                    <input
+                      type="checkbox"
+                      checked={maintainAspectRatio}
+                      onChange={(e) =>
+                        setMaintainAspectRatio(e.target.checked)
+                      }
+                      className="accent-[#fb8500]"
+                    />
+                    Maintain aspect ratio
+                  </label>
 
-                  <p className="text-sm font-bold text-orange-800">
-                    {progressMessage ||
-                      "Processing image in background queue..."}
-                  </p>
-                </div>
-              )}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
+                        Format
+                      </label>
 
-              <div ref={resultRef}>
-                {completedResult && (
-                  <div className="mt-6 p-6 bg-green-50 border border-green-200 rounded-2xl space-y-4 text-center">
-                    <p className="text-base font-black text-green-800">
-                      ✅ Image Processed Successfully via Datastore!
-                    </p>
-
-                    <div className="flex justify-center my-2">
-                      {completedResult.previewUrl && (
-                        <img
-                          src={completedResult.previewUrl}
-                          alt="Resized Result"
-                          className="max-h-52 rounded-xl shadow-md border border-green-200"
-                        />
-                      )}
+                      <select
+                        value={format}
+                        onChange={(e) =>
+                          setFormat(
+                            e.target.value as "jpeg" | "png" | "webp" | "avif"
+                          )
+                        }
+                        className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
+                      >
+                        <option value="webp">WebP</option>
+                        <option value="jpeg">JPEG</option>
+                        <option value="png">PNG</option>
+                        <option value="avif">AVIF</option>
+                      </select>
                     </div>
 
-                    {completedResult.fileDetails && (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-white rounded-xl border border-green-200 text-left">
-                        <div>
-                          <p className="text-[10px] font-bold text-[#777777] uppercase">
-                            Output dimensions
-                          </p>
+                    <div>
+                      <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
+                        Quality (10-100)
+                      </label>
 
-                          <p className="text-xs font-black text-[#121212]">
-                            {completedResult.fileDetails.width &&
-                              completedResult.fileDetails.height
-                              ? `${completedResult.fileDetails.width} × ${completedResult.fileDetails.height} px`
-                              : "See preview"}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-[10px] font-bold text-[#777777] uppercase">
-                            Output size
-                          </p>
-
-                          <p className="text-xs font-black text-[#121212]">
-                            {typeof completedResult.fileDetails.fileSize === "number"
-                              ? `${(completedResult.fileDetails.fileSize / 1024).toFixed(1)} KB`
-                              : "Not available"}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-[10px] font-bold text-[#777777] uppercase">
-                            Output format
-                          </p>
-
-                          <p className="text-xs font-black text-[#121212]">
-                            {format.toUpperCase()}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={
-                        isDownloading ||
-                        !completedResult.downloadUrl
-                      }
-                      onClick={() =>
-                        handleDownloadImage(
-                          completedResult.downloadUrl || "",
-                          completedResult.fileDetails?.fileName ||
-                          `compressed-image.${format}`
-                        )
-                      }
-                      className="block text-center w-full py-3.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-green-600/30 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      {isDownloading
-                        ? "Downloading..."
-                        : "Download Processed Image"}
-                    </button>
+                      <input
+                        type="number"
+                        min="10"
+                        max="100"
+                        value={quality}
+                        onChange={(e) => setQuality(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
+                      />
+                    </div>
                   </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="space-y-6">
-              <div className="bg-[#fff3ec]/40 p-5 rounded-2xl border border-[#fb8500]/20">
-                <h2 className="flex items-center gap-2 text-sm font-bold text-[#121212] mb-1">
-                  <WrenchIcon size={20} className="text-[#fb8500]" />
-                  Multiple Tools Coming Soon
-                </h2>
 
-                <p className="text-xs text-[#555555] leading-relaxed">
-                  We are building a full toolbox. Below are the upcoming tools — each section will unlock soon. Stay tuned!
-                </p>
-              </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#333333] mb-1 uppercase tracking-wider">
+                      Target file size (KB) — optional
+                    </label>
 
-              <div className="space-y-5 max-h-[420px] overflow-y-auto pr-1">
-                {upcomingToolsSections.map((section) => {
-                  const SectionIcon = section.sectionIcon;
+                    <input
+                      type="number"
+                      min="1"
+                      max="102400"
+                      value={targetFileSizeKB}
+                      onChange={(e) => setTargetFileSizeKB(e.target.value)}
+                      placeholder="e.g. 200"
+                      className="w-full px-4 py-2.5 bg-white border border-[#fb8500]/20 rounded-xl text-sm font-bold focus:outline-none focus:border-[#fb8500]"
+                    />
+                  </div>
 
-                  return (
-                    <div key={section.sectionTitle} className="space-y-2.5">
-                      <div className="flex items-center gap-2 px-1">
-                        <SectionIcon size={16} className="text-[#fb8500]" weight="bold" />
+                  <button
+                    type="button"
+                    onClick={handleExecuteResize}
+                    disabled={loading}
+                    className="w-full py-3.5 bg-[#fb8500] hover:bg-[#e07600] text-white font-bold rounded-xl transition-all shadow-lg shadow-[#fb8500]/30 flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    <SlidersHorizontalIcon size={18} weight="bold" />
 
-                        <h3 className="text-xs font-black text-[#121212] uppercase tracking-wider">
-                          {section.sectionTitle}
-                        </h3>
+                    {loading
+                      ? "Processing Background Job..."
+                      : "Resize & Compress Image"}
+                  </button>
 
-                        <div className="flex-1 h-px bg-[#fb8500]/15" />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {section.tools.map((tool) => {
-                          const ToolIcon = tool.icon;
-
-                          return (
-                            <div
-                              key={tool.name}
-                              className="p-4 bg-[#fff3ec]/30 border border-[#fb8500]/15 rounded-2xl flex items-start gap-3 relative group hover:border-[#fb8500]/40 transition-all"
-                            >
-                              <div className="p-2.5 bg-[#fb8500]/10 text-[#fb8500] rounded-xl shrink-0">
-                                <ToolIcon size={20} weight="duotone" />
-                              </div>
-
-                              <div className="space-y-1 flex-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <h4 className="text-xs font-bold text-[#121212]">
-                                    {tool.name}
-                                  </h4>
-
-                                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#fb8500]/10 text-[#fb8500] rounded-full">
-                                    {tool.badge}
-                                  </span>
-                                </div>
-
-                                <p className="text-[11px] text-[#777777] leading-snug">
-                                  {tool.description}
-                                </p>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
+                  <button
+                    type="button"
+                    onClick={handleChangeImage}
+                    disabled={loading}
+                    className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-[#555555] font-bold rounded-xl transition-colors text-xs cursor-pointer disabled:opacity-50"
+                  >
+                    Upload Different Image
+                  </button>
+                </div>
               </div>
             </div>
           )}
+
+          {loading && (
+            <div className="mt-6 p-6 bg-orange-50 border border-orange-200 rounded-2xl text-center space-y-2">
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-orange-200 border-t-[#fb8500] mx-auto" />
+
+              <p className="text-sm font-bold text-orange-800">
+                {progressMessage ||
+                  "Processing image in background queue..."}
+              </p>
+            </div>
+          )}
+
+          <div ref={resultRef}>
+            {completedResult && (
+              <div className="mt-6 p-6 bg-white border border-[#fb8500]/20 rounded-2xl shadow-lg shadow-[#fb8500]/5 space-y-5 text-center">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-12 h-12 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/20 flex items-center justify-center">
+                    <ShieldCheckIcon
+                      size={27}
+                      weight="duotone"
+                      className="text-[#fb8500]"
+                    />
+                  </div>
+
+                  <p className="text-base font-black text-[#121212]">
+                    Image Processed Successfully!
+                  </p>
+
+                  <p className="text-xs text-[#777777]">
+                    Your resized image is ready to download.
+                  </p>
+                </div>
+
+                <div className="flex justify-center my-2 p-3 bg-[#fff3ec]/50 rounded-xl border border-[#fb8500]/10">
+                  {completedResult.previewUrl && (
+                    <img
+                      src={completedResult.previewUrl}
+                      alt="Resized Result"
+                      className="max-h-52 object-contain rounded-xl shadow-md border border-[#fb8500]/20"
+                    />
+                  )}
+                </div>
+
+                {completedResult.fileDetails && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 bg-[#fff3ec]/40 rounded-xl border border-[#fb8500]/20 text-left">
+                    <div>
+                      <p className="text-[10px] font-bold text-[#777777] uppercase">
+                        Output dimensions
+                      </p>
+
+                      <p className="text-xs font-black text-[#121212] mt-1">
+                        {completedResult.fileDetails.width &&
+                        completedResult.fileDetails.height
+                          ? `${completedResult.fileDetails.width} × ${completedResult.fileDetails.height} px`
+                          : "See preview"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] font-bold text-[#777777] uppercase">
+                        Output size
+                      </p>
+
+                      <p className="text-xs font-black text-[#121212] mt-1">
+                        {typeof completedResult.fileDetails.fileSize === "number"
+                          ? `${(completedResult.fileDetails.fileSize / 1024).toFixed(1)} KB`
+                          : "Not available"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] font-bold text-[#777777] uppercase">
+                        Output format
+                      </p>
+
+                      <p className="text-xs font-black text-[#121212] mt-1">
+                        {format.toUpperCase()}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Smooth Download Button */}
+                <button
+                  type="button"
+                  disabled={
+                    isDownloading || !completedResult.downloadUrl
+                  }
+                  onClick={() =>
+                    handleDownloadImage(
+                      completedResult.downloadUrl || "",
+                      completedResult.fileDetails?.fileName ||
+                        `compressed-image.${format}`
+                    )
+                  }
+                  className="relative w-full min-h-[58px] overflow-hidden rounded-xl bg-[#fb8500] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#fb8500]/30 transition-colors duration-200 hover:bg-[#e87500] active:scale-[0.99] disabled:cursor-wait disabled:opacity-90"
+                >
+                  <span className="flex items-center justify-center gap-3">
+                    {isDownloading ? (
+                      <>
+                        <span className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-white/30 border-t-white" />
+
+                        <span>Downloading Image...</span>
+                      </>
+                    ) : (
+                      <>
+                        <DownloadSimpleIcon
+                          size={21}
+                          weight="bold"
+                        />
+
+                        <span>Download Processed Image</span>
+                      </>
+                    )}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleChangeImage}
+                  disabled={isDownloading}
+                  className="w-full py-2.5 bg-[#fff3ec] hover:bg-[#ffe8d8] text-[#555555] font-bold rounded-xl border border-[#fb8500]/20 transition-colors text-xs cursor-pointer disabled:opacity-50"
+                >
+                  Resize Another Image
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>

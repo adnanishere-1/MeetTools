@@ -10,6 +10,11 @@ import { User } from "../models/User.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { STATUS_CODES } from "../utils/statusCodes.js";
+import {
+  getCache,
+  setCache,
+  deleteCache,
+} from "../service/cache.service.js";
 
 // =====================================
 // Types & Helpers
@@ -19,6 +24,29 @@ type AuthenticatedRequest = Request & {
   user?: {
     id: string;
   };
+};
+
+const PROFILE_CACHE_TTL = 120;
+
+const getProfileCacheKey = (
+  userId: string
+): string => {
+  return `meettools:v1:user:profile:${userId}`;
+};
+
+const invalidateProfileCache = async (
+  userId: string
+): Promise<void> => {
+  try {
+    await deleteCache(
+      getProfileCacheKey(userId)
+    );
+  } catch (error) {
+    console.error(
+      "Profile cache invalidation failed:",
+      error
+    );
+  }
 };
 
 const getUserId = (
@@ -54,6 +82,21 @@ export const getProfile = asyncHandler(
   ) => {
     const userId = getUserId(req);
 
+    const cacheKey =
+      getProfileCacheKey(userId);
+
+    const cachedUser =
+      await getCache<any>(cacheKey);
+
+    if (cachedUser) {
+      return res
+        .status(STATUS_CODES.OK)
+        .json({
+          success: true,
+          user: cachedUser,
+        });
+    }
+
     const user = await User.findById(
       userId
     )
@@ -66,6 +109,12 @@ export const getProfile = asyncHandler(
         "User not found"
       );
     }
+
+    await setCache(
+      cacheKey,
+      user,
+      PROFILE_CACHE_TTL
+    );
 
     return res
       .status(STATUS_CODES.OK)
@@ -121,7 +170,7 @@ export const updateProfile = asyncHandler(
       (
         typeof avatar !== "string" ||
         avatar.length > 2048 ||
-        !/^https?:\/\//i.test(avatar)
+        !/^https?:\/\/.+/i.test(avatar)
       )
     ) {
       throw new ApiError(
@@ -150,7 +199,7 @@ export const updateProfile = asyncHandler(
           $set: updates,
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         }
       ).select(safeUserFields);
@@ -161,6 +210,8 @@ export const updateProfile = asyncHandler(
         "User not found"
       );
     }
+
+    await invalidateProfileCache(userId);
 
     return res
       .status(STATUS_CODES.OK)
@@ -254,7 +305,7 @@ export const updateCookieConsent =
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             runValidators: true,
           }
         ).select("consents");
@@ -265,6 +316,8 @@ export const updateCookieConsent =
           "User not found"
         );
       }
+
+      await invalidateProfileCache(userId);
 
       return res
         .status(STATUS_CODES.OK)

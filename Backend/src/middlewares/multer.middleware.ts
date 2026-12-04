@@ -15,9 +15,42 @@ import { STATUS_CODES } from "../utils/statusCodes.js";
 // Configuration
 // =====================================
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
 const ALLOWED_MIME_TYPES = new Set([
+  // Images
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+
+  // PDF
+  "application/pdf",
+
+  // Word
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+
+  // PowerPoint
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+
+  // Excel
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+  // CSV
+  "text/csv",
+  "application/csv",
+  "text/plain",
+
+  // HTML
+  "text/html",
+  "application/xhtml+xml",
+]);
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -44,7 +77,7 @@ const fileFilter: multer.Options["fileFilter"] = (
     cb(
       new ApiError(
         STATUS_CODES.UNSUPPORTED_MEDIA_TYPE,
-        "Unsupported image format. Only JPEG, PNG, WebP, AVIF and GIF are allowed."
+        `Unsupported file format: ${file.mimetype}`
       )
     );
     return;
@@ -120,47 +153,45 @@ export const verifyRealImage = async (
     if (files.length > 1) {
       throw new ApiError(
         STATUS_CODES.BAD_REQUEST,
-        "Only one image is allowed per request."
+        "Only one file is allowed per request."
       );
     }
 
     for (const file of files) {
-      if (
-        !file.buffer ||
-        file.buffer.length === 0
-      ) {
+      if (!file.buffer || file.buffer.length === 0) {
         throw new ApiError(
           STATUS_CODES.BAD_REQUEST,
-          "Uploaded image is empty or invalid."
+          "Uploaded file is empty or invalid."
         );
       }
 
       if (file.size > MAX_FILE_SIZE) {
         throw new ApiError(
           STATUS_CODES.PAYLOAD_TOO_LARGE,
-          "Image size must not exceed 10 MB."
+          "File size must not exceed 100 MB."
         );
       }
 
-      const detectedType = await fileTypeFromBuffer(
-        file.buffer
-      );
-
-      if (
-        !detectedType ||
-        !ALLOWED_MIME_TYPES.has(detectedType.mime)
-      ) {
-        throw new ApiError(
-          STATUS_CODES.UNSUPPORTED_MEDIA_TYPE,
-          "Invalid image content or unsupported image format."
+      // Verify actual content for image files.
+      if (file.mimetype.startsWith("image/")) {
+        const detectedType = await fileTypeFromBuffer(
+          file.buffer
         );
-      }
 
-      if (file.mimetype !== detectedType.mime) {
-        throw new ApiError(
-          STATUS_CODES.BAD_REQUEST,
-          "Image MIME type does not match its file content."
-        );
+        if (
+          !detectedType ||
+          !ALLOWED_IMAGE_MIME_TYPES.has(detectedType.mime)
+        ) {
+          throw new ApiError(
+            STATUS_CODES.UNSUPPORTED_MEDIA_TYPE,
+            "Invalid image content or unsupported image format."
+          );
+        }
+
+        // Actual file content is authoritative.
+        // Accept supported image MIME mismatches and normalize
+        // the MIME type for downstream processing.
+        file.mimetype = detectedType.mime;
       }
     }
 
@@ -174,7 +205,7 @@ export const verifyRealImage = async (
     next(
       new ApiError(
         STATUS_CODES.BAD_REQUEST,
-        "Unable to verify uploaded image."
+        "Unable to verify uploaded file."
       )
     );
   }

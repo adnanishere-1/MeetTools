@@ -21,7 +21,7 @@ import presetroutes from "./routes/preset.routes.js";
 import activitylogroutes from "./routes/activitylog.routes.js";
 import adminroutes from "./routes/admin.routes.js";
 import ehnceroutes from "./routes/imageEnhancer.routes.js";
-
+import documentRoutes from "./routes/document.routes.js";
 // =====================================
 // Application
 // =====================================
@@ -191,7 +191,7 @@ app.use("/api/v1/presets", presetroutes);
 app.use("/api/v1/activity-logs", activitylogroutes);
 app.use("/api/v1/admin", adminroutes);
 app.use("/api/v1/enhancer", ehnceroutes);
-
+app.use("/api/v1/documents", documentRoutes);
 // =====================================
 // Health Check
 // =====================================

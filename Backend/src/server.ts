@@ -131,12 +131,14 @@ async function startServer(): Promise<void> {
     await import("./workers/imageEnhancer.worker.js");
 
     logger.info("Image Enhancer Worker initialization requested.");
+    // 6. Initialize BullMQ Document Worker
+    await import("./workers/documentWorker.js");
 
+    logger.info("Document Worker initialization requested.");
     // 6. Start HTTP server
     const server = app.listen(PORT, () => {
       logger.info(
-        `Server is running on port ${PORT} in ${
-          process.env.NODE_ENV || "development"
+        `Server is running on port ${PORT} in ${process.env.NODE_ENV || "development"
         } mode`
       );
     });

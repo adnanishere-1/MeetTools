@@ -5,8 +5,35 @@ import { ActivityLog } from "../models/ActivityLog.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { STATUS_CODES } from "../utils/statusCodes.js";
 
+import {
+  getCache,
+  setCache,
+} from "../service/cache.service.js";
+
+// =====================================
+// Dashboard Cache
+// =====================================
+
+const DASHBOARD_CACHE_KEY = "meettools:v1:admin:dashboard-stats";
+const DASHBOARD_CACHE_TTL = 120;
+
+// =====================================
+// Get Dashboard Stats
+// =====================================
+
 export const getDashboardStats = asyncHandler(
   async (req: any, res: Response) => {
+    // Check Redis cache.
+    const cachedDashboard = await getCache<any>(
+      DASHBOARD_CACHE_KEY
+    );
+
+    if (cachedDashboard !== null) {
+      return res.status(STATUS_CODES.OK).json(
+        cachedDashboard
+      );
+    }
+
     const totalUsers = await User.countDocuments();
 
     const totalAdmins = await User.countDocuments({
@@ -33,7 +60,6 @@ export const getDashboardStats = asyncHandler(
       createdAt: { $gte: oneMonthAgo },
     });
 
-    
     const toolActions = [
       "TOOL_USE",
       "IMAGE_RESIZE",
@@ -147,7 +173,7 @@ export const getDashboardStats = asyncHandler(
       })
     );
 
-    return res.status(STATUS_CODES.OK).json({
+    const responseData = {
       success: true,
       stats: {
         totalUsers,
@@ -161,6 +187,15 @@ export const getDashboardStats = asyncHandler(
       },
       actionStats,
       recentActivities,
-    });
+    };
+
+    // Store complete dashboard response in Redis.
+    await setCache(
+      DASHBOARD_CACHE_KEY,
+      responseData,
+      DASHBOARD_CACHE_TTL
+    );
+
+    return res.status(STATUS_CODES.OK).json(responseData);
   }
 );

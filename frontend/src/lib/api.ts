@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 // =====================================
@@ -30,8 +31,10 @@ if (
 const API = axios.create({
   baseURL: normalizedBaseURL,
   withCredentials: true,
+
   // Render free instances can take longer to respond after sleeping.
   timeout: 60000,
+
   headers: {
     Accept: "application/json",
   },

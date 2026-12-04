@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 
 import mongoose from "mongoose";
@@ -18,6 +19,8 @@ import {
 import { logger } from "../utils/logger.js";
 import { ActivityLog } from "../models/ActivityLog.model.js";
 import { Job as DatabaseJob } from "../models/Job.model.js";
+import { hashCacheValue } from "../config/cacheKey.js";
+import { deleteCacheByPattern } from "../service/cache.service.js";
 
 // =====================================
 // Types
@@ -61,6 +64,35 @@ type ImageKitTransformation = {
   quality?: string;
   format?: string;
 };
+
+// =====================================
+// History Cache Invalidation
+// =====================================
+
+async function invalidateImageHistoryCache(
+  userId: string | undefined
+): Promise<void> {
+  try {
+    if (!userId || typeof userId !== "string") {
+      return;
+    }
+
+    const ownerCacheId = userId.startsWith("user:")
+      ? userId
+      : `user:${userId}`;
+
+    const ownerHash = hashCacheValue(ownerCacheId);
+
+    await deleteCacheByPattern(
+      `meettools:v1:history:${ownerHash}:*`
+    );
+  } catch (error) {
+    logger.error(
+      { err: error, userId },
+      "Failed to invalidate image resize history cache"
+    );
+  }
+}
 
 // =====================================
 // Get Actual Transformed Image Size
@@ -167,7 +199,9 @@ async function updateDatabaseJob(
   const updatedJob = await DatabaseJob.findByIdAndUpdate(
     dbJobId,
     update,
-    { new: true }
+    {
+      returnDocument: "after",
+    }
   );
 
   if (!updatedJob) {
@@ -386,7 +420,7 @@ function buildTransformationUrl(
 }
 
 // =====================================
-// Find Best Quality For Target Size (Optimized for Exact Target Match)
+// Find Best Quality For Target Size
 // =====================================
 
 async function getBestOutput(
@@ -402,7 +436,6 @@ async function getBestOutput(
   fileSize: number;
   quality: number;
 }> {
-  // No target size requested: use selected quality.
   if (maxSizeBytes === null) {
     const outputUrl = buildTransformationUrl(
       fileUrl,
@@ -412,8 +445,14 @@ async function getBestOutput(
       format,
       maintainAspectRatio
     );
+
     const fileSize = await getTransformedFileSize(outputUrl);
-    return { url: outputUrl, fileSize, quality: requestedQuality };
+
+    return {
+      url: outputUrl,
+      fileSize,
+      quality: requestedQuality,
+    };
   }
 
   let bestQuality = requestedQuality;
@@ -423,9 +462,16 @@ async function getBestOutput(
   let closestValidSize = 0;
   let closestValidQuality = 0;
 
-  // Check from high quality down to low quality in steps of 2 for fine accuracy
   for (let q = 95; q >= 10; q -= 2) {
-    const testUrl = buildTransformationUrl(fileUrl, width, height, q, format, maintainAspectRatio);
+    const testUrl = buildTransformationUrl(
+      fileUrl,
+      width,
+      height,
+      q,
+      format,
+      maintainAspectRatio
+    );
+
     const testSize = await getTransformedFileSize(testUrl);
 
     if (testSize <= 0) continue;
@@ -435,29 +481,45 @@ async function getBestOutput(
     bestSize = testSize;
 
     if (testSize <= maxSizeBytes) {
-      // Yeh size target ke andard hai, isay save kar lete hain
       closestValidUrl = testUrl;
       closestValidSize = testSize;
       closestValidQuality = q;
-      
-      // Jaise hi target ke bilkul qareeb ya barabar aaye, loop rok dein taake mazeed chota na ho
       break;
     }
   }
 
-  // Agar koi valid size target ke andar mil gaya hai
   if (closestValidUrl) {
-    return { url: closestValidUrl, fileSize: closestValidSize, quality: closestValidQuality };
+    return {
+      url: closestValidUrl,
+      fileSize: closestValidSize,
+      quality: closestValidQuality,
+    };
   }
 
-  // Agar sabhi sizes target se bade hain, toh sabse choti quality wala return kar do
   if (bestUrl) {
-    return { url: bestUrl, fileSize: bestSize, quality: bestQuality };
+    return {
+      url: bestUrl,
+      fileSize: bestSize,
+      quality: bestQuality,
+    };
   }
 
-  const fallbackUrl = buildTransformationUrl(fileUrl, width, height, requestedQuality, format, maintainAspectRatio);
+  const fallbackUrl = buildTransformationUrl(
+    fileUrl,
+    width,
+    height,
+    requestedQuality,
+    format,
+    maintainAspectRatio
+  );
+
   const fallbackSize = await getTransformedFileSize(fallbackUrl);
-  return { url: fallbackUrl, fileSize: fallbackSize, quality: requestedQuality };
+
+  return {
+    url: fallbackUrl,
+    fileSize: fallbackSize,
+    quality: requestedQuality,
+  };
 }
 
 // =====================================
@@ -485,6 +547,8 @@ const processResizeJob = async (
       },
       $unset: { error: 1 },
     });
+
+    await invalidateImageHistoryCache(job.data.userId);
 
     await checkJobCancellation(job.id);
     validateSourceUrl(fileUrl);
@@ -562,7 +626,6 @@ const processResizeJob = async (
 
     await checkJobCancellation(job.id);
 
-    // Generate output and adjust quality if target size is set.
     const output = await getBestOutput(
       fileUrl,
       width,
@@ -615,6 +678,8 @@ const processResizeJob = async (
       },
       $unset: { error: 1 },
     });
+
+    await invalidateImageHistoryCache(job.data.userId);
 
     await recordToolUsage(job, {
       width,
@@ -700,9 +765,11 @@ resizeWorker.on("failed", async (job, error) => {
         },
       });
 
+      await invalidateImageHistoryCache(job.data.userId);
+
       if (isCancelled && job.id) {
         await redis.del(
-          `meettools:cancel-resize:${job.id}`
+          `meetools:cancel-resize:${job.id}`
         );
       }
     } catch (dbError) {

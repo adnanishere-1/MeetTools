@@ -23,6 +23,14 @@ import {
   deleteFromImageKit,
 } from "../config/imagekit";
 
+import {
+  hashCacheValue,
+} from "../config/cacheKey.js";
+
+import {
+  deleteCacheByPattern,
+} from "../service/cache.service.js";
+
 import type {
   ImageEnhancerQueuePayload,
 } from "../models/image-enhancer/imageEnhancer.types";
@@ -156,6 +164,44 @@ function validatePayload(
     throw new ImageEnhancerWorkerError(
       "Invalid queue payload.",
       "INVALID_QUEUE_PAYLOAD",
+    );
+  }
+}
+
+/**
+ * Invalidate the owner's Dashboard history cache.
+ *
+ * User and guest cache entries are isolated.
+ * Cache errors must not fail image processing.
+ */
+async function invalidateImageEnhancerHistoryCache(
+  actorType: string,
+  actorId: string,
+): Promise<void> {
+  try {
+    if (!actorId?.trim()) {
+      return;
+    }
+
+    let ownerCacheId: string;
+
+    if (actorType === "user") {
+      ownerCacheId = `user:${actorId}`;
+    } else if (actorType === "guest") {
+      ownerCacheId = `guest:${actorId}`;
+    } else {
+      return;
+    }
+
+    const ownerHash = hashCacheValue(ownerCacheId);
+
+    await deleteCacheByPattern(
+      `meettools:v1:history:${ownerHash}:*`,
+    );
+  } catch (error) {
+    console.error(
+      "[ImageEnhancer] History cache invalidation failed:",
+      error,
     );
   }
 }
@@ -308,12 +354,23 @@ async function safelyMarkJobFailed(
   error: unknown,
 ): Promise<void> {
   try {
-    await markJobFailed(jobId, {
+    const failed = await markJobFailed(jobId, {
       code: getErrorCode(error),
       message: getErrorMessage(error),
     });
 
-    await refundDailyQuota(jobId);
+    if (failed) {
+      await refundDailyQuota(jobId);
+
+      const databaseJob = await findJobById(jobId);
+
+      if (databaseJob) {
+        await invalidateImageEnhancerHistoryCache(
+          databaseJob.actorType,
+          databaseJob.actorId,
+        );
+      }
+    }
   } catch (databaseError) {
     console.error(
       "[ImageEnhancer] Failed to update job status:",
@@ -409,6 +466,12 @@ async function processEnhancementJob(
 
     processingClaimed = true;
 
+    // Clear the owner's history cache when processing starts.
+    await invalidateImageEnhancerHistoryCache(
+      databaseJob.actorType,
+      databaseJob.actorId,
+    );
+
     if (!databaseJob.input?.url) {
       throw new ImageEnhancerWorkerError(
         "Original ImageKit URL is missing.",
@@ -488,6 +551,12 @@ async function processEnhancementJob(
         "JOB_COMPLETION_FAILED",
       );
     }
+
+    // Clear history cache after the completed result is saved.
+    await invalidateImageEnhancerHistoryCache(
+      databaseJob.actorType,
+      databaseJob.actorId,
+    );
 
     return {
       jobId,

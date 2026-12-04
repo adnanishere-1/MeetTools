@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -54,6 +53,19 @@ interface AdminResponse {
   recentActivities: ActivityLog[];
 }
 
+// Admin dashboard cache: 120 seconds
+const ADMIN_CACHE_TTL = 120 * 1000;
+
+interface AdminCacheEntry {
+  data: AdminResponse;
+  expiresAt: number;
+}
+
+const adminDashboardCache = new Map<
+  string,
+  AdminCacheEntry
+>();
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
@@ -68,18 +80,46 @@ export default function AdminDashboardPage() {
 
     const fetchAdminData = async () => {
       try {
-        const response = await API.get<AdminResponse>(
-          "/admin/dashboard",
-          {
-            withCredentials: true,
-          }
-        );
+        const cacheKey = "admin-dashboard";
+        const cachedEntry = adminDashboardCache.get(cacheKey);
+
+        let dashboardData: AdminResponse;
+
+        if (
+          cachedEntry &&
+          cachedEntry.expiresAt > Date.now()
+        ) {
+          // Use cached dashboard data.
+          dashboardData = cachedEntry.data;
+        } else {
+          // Remove expired cache.
+          adminDashboardCache.delete(cacheKey);
+
+          const response = await API.get<AdminResponse>(
+            "/admin/dashboard",
+            {
+              withCredentials: true,
+            }
+          );
+
+          if (!active) return;
+
+          dashboardData = response.data;
+
+          // Cache response for 120 seconds.
+          adminDashboardCache.set(cacheKey, {
+            data: dashboardData,
+            expiresAt: Date.now() + ADMIN_CACHE_TTL,
+          });
+        }
 
         if (!active) return;
 
-        setStats(response.data.stats);
-        setActionStats(response.data.actionStats || []);
-        setRecentActivities(response.data.recentActivities || []);
+        setStats(dashboardData.stats);
+        setActionStats(dashboardData.actionStats || []);
+        setRecentActivities(
+          dashboardData.recentActivities || []
+        );
       } catch (error: unknown) {
         if (!active) return;
 

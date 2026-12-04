@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 // Next.js API rewrite forwards requests
@@ -15,6 +14,28 @@ const jobsAPI = axios.create({
   },
 });
 
+// =====================================
+// Jobs History Cache
+// =====================================
+
+const JOBS_CACHE_TTL = 120 * 1000;
+
+type JobsCacheEntry = {
+  data: unknown;
+  expiresAt: number;
+};
+
+const jobsCache = new Map<string, JobsCacheEntry>();
+
+const getJobsCacheKey = (
+  page: number,
+  status?: JobStatus
+) => `jobs:page:${page}:status:${status || "all"}`;
+
+export const clearUserJobsCache = () => {
+  jobsCache.clear();
+};
+
 // Optional job status filter
 export type JobStatus =
   | "waiting"
@@ -29,11 +50,27 @@ export const fetchUserJobs = async (
   page: number = 1,
   status?: JobStatus
 ) => {
+  const cacheKey = getJobsCacheKey(page, status);
+  const cachedEntry = jobsCache.get(cacheKey);
+
+  if (cachedEntry && cachedEntry.expiresAt > Date.now()) {
+    return cachedEntry.data;
+  }
+
+  if (cachedEntry) {
+    jobsCache.delete(cacheKey);
+  }
+
   const response = await jobsAPI.get("", {
     params: {
       page,
       ...(status ? { status } : {}),
     },
+  });
+
+  jobsCache.set(cacheKey, {
+    data: response.data,
+    expiresAt: Date.now() + JOBS_CACHE_TTL,
   });
 
   return response.data;
@@ -65,6 +102,8 @@ export const deleteJob = async (
   const response = await jobsAPI.delete(
     `/${encodeURIComponent(jobId)}`
   );
+
+  clearUserJobsCache();
 
   return response.data;
 };

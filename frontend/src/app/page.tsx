@@ -1,28 +1,24 @@
+
 "use client";
 
 import { useSyncExternalStore } from "react";
 import axios from "axios";
 import Navbar from "@/components/layout/Navbar";
 import {
-  UploadSimpleIcon,
-  SlidersHorizontalIcon,
-  DownloadSimpleIcon,
   CookieIcon,
   SquaresFourIcon,
-  LockIcon,
   LightningIcon,
-  ClockIcon,
-  FolderIcon,
   CheckCircleIcon,
-  XCircleIcon,
   CrownIcon,
   FilePdfIcon,
   ImagesIcon,
-  FileArchiveIcon,
   ShieldCheckIcon,
   RocketIcon,
-  RepeatIcon,
-  UserIcon,
+  SparkleIcon,
+  FileXlsIcon,
+  ArrowRightIcon,
+  MagicWandIcon,
+  CropIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 
@@ -46,7 +42,6 @@ function saveConsentCookie(status: "accepted" | "rejected") {
   document.cookie = `${CONSENT_COOKIE}=${status}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
 }
 
-// Subscribe to cookie consent changes.
 function subscribeToConsent(callback: () => void) {
   window.addEventListener("meettools-consent-change", callback);
 
@@ -55,15 +50,90 @@ function subscribeToConsent(callback: () => void) {
   };
 }
 
-// Read consent from the browser.
 function getConsentSnapshot(): ConsentStatus {
   return readConsentCookie() || "pending";
 }
 
-// Keep server and initial hydration output consistent.
 function getServerConsentSnapshot(): ConsentStatus {
   return "loading";
 }
+
+// =====================================
+// Live Tools
+// =====================================
+
+const liveTools = [
+  {
+    name: "Image Resize & Format",
+    description:
+      "Resize images, convert formats to WebP and AVIF, and control compression quality.",
+    icon: CropIcon,
+    category: "IMAGE TOOL",
+    href: "/tools/resize",
+  },
+  {
+    name: "Image Enhancer",
+    description:
+      "Enhance image resolution, upscale images, and improve image quality.",
+    icon: MagicWandIcon,
+    category: "IMAGE TOOL",
+    href: "/tools/enhance",
+  },
+  
+  {
+    name: "Word to PDF",
+    description:
+      "Convert Word documents into professional PDF files.",
+    icon: FilePdfIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/word-pdf",
+  },
+  {
+    name: "PDF to Excel",
+    description:
+      "Convert PDF documents into editable Excel spreadsheets.",
+    icon: FileXlsIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/pdf-excel",
+  },
+  {
+    name: "Excel to PDF",
+    description:
+      "Convert Excel spreadsheets into PDF documents.",
+    icon: FilePdfIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/excel-pdf",
+  },
+  {
+    name: "JPG to PDF",
+    description:
+      "Convert JPG images into PDF documents quickly and easily.",
+    icon: ImagesIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/jpg-pdf",
+  },
+  {
+    name: "PDF to JPG",
+    description:
+      "Convert PDF pages into high-quality JPG images.",
+    icon: ImagesIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/pdf-jpg",
+  },
+  {
+    name: "PDF to PNG",
+    description:
+      "Export PDF pages as clear PNG images.",
+    icon: ImagesIcon,
+    category: "DOCUMENT CONVERTER",
+    href: "/tools/pdf-png",
+  },
+ 
+];
+
+// =====================================
+// Home Page
+// =====================================
 
 export default function Home() {
   const cookieConsent = useSyncExternalStore(
@@ -86,7 +156,6 @@ export default function Home() {
         { withCredentials: true }
       );
     } catch (error: unknown) {
-      // Guests may not have an authenticated profile to update.
       const status = (
         error as { response?: { status?: number } }
       ).response?.status;
@@ -101,444 +170,308 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-[#fff3ec] text-[#121212] font-sans relative">
       <Navbar />
 
-      {/* HERO */}
-      <main className="flex-1 flex flex-col items-center px-6 pt-20 pb-24 text-center max-w-5xl mx-auto w-full">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/30 text-[#fb8500] text-xs font-bold mb-6 shadow-sm animate-fade-in">
-          <SquaresFourIcon
-            size={16}
-            weight="fill"
-            className="text-[#fb8500]"
-          />
-          <span>All-in-One Multi-Tools Suite for Creators</span>
-        </div>
+      <main className="flex-1 w-full">
 
-        {/* Heading */}
-        <h1 className="text-5xl md:text-7xl font-black tracking-tight text-[#121212] mb-6 leading-tight">
-          One Suite. Infinite Utilities. <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fb8500] to-[#e07600]">
-            Supercharge Your Workflow
-          </span>
-        </h1>
+        {/* =====================================
+            HERO SECTION
+        ===================================== */}
 
-        <p className="max-w-2xl text-lg text-[#555555] mb-8 leading-relaxed font-medium">
-          Zero bloat. Infinite utilities. Drop your files, hit export, and let
-          the tools do the heavy lifting.
-        </p>
+        <section className="flex flex-col items-center px-6 pt-20 pb-12 text-center max-w-5xl mx-auto w-full">
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 w-full justify-center max-w-2xl mb-3">
-          <Link
-            href="/tools"
-            className="flex items-center justify-center gap-2 h-14 px-8 rounded-2xl bg-[#fb8500] hover:bg-[#e07600] text-white font-bold transition-all shadow-xl shadow-[#fb8500]/30 text-base"
-          >
-            <RocketIcon size={20} weight="bold" />
-            Try Instantly — No Signup Needed
-          </Link>
-
-          <Link
-            href="/signup"
-            className="flex items-center justify-center gap-2 h-14 px-8 rounded-2xl border-2 border-[#fb8500]/40 hover:bg-[#fb8500]/10 text-[#121212] font-bold transition-colors text-base"
-          >
-            <CrownIcon
-              size={20}
-              weight="bold"
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/30 text-[#fb8500] text-xs font-bold mb-6 shadow-sm animate-fade-in">
+            <SquaresFourIcon
+              size={16}
+              weight="fill"
               className="text-[#fb8500]"
             />
-            Create Free Account
-          </Link>
-        </div>
+            <span>All-in-One Multi-Tools Suite for Creators</span>
+          </div>
 
-        {/* Trust microcopy */}
-        <p className="text-xs text-[#555555] mb-24 flex items-center justify-center gap-1.5 flex-wrap">
-          <CheckCircleIcon
-            size={14}
-            weight="fill"
-            className="text-[#fb8500]"
-          />
-          Free forever plan &nbsp;·&nbsp;
-          <ShieldCheckIcon
-            size={14}
-            weight="fill"
-            className="text-[#fb8500]"
-          />
-          Files auto-deleted in 24h &nbsp;·&nbsp;
-          <LightningIcon
-            size={14}
-            weight="fill"
-            className="text-[#fb8500]"
-          />
-          No credit card required
-        </p>
+          {/* Heading */}
+          <h1 className="text-5xl md:text-7xl font-black tracking-tight text-[#121212] mb-6 leading-tight">
+            One Suite. Infinite Utilities. <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fb8500] to-[#e07600]">
+              Supercharge Your Workflow
+            </span>
+          </h1>
 
-        {/* WHY LOGIN */}
-        <div className="w-full max-w-5xl mb-32 text-left">
+          <p className="max-w-2xl text-lg text-[#555555] mb-8 leading-relaxed font-medium">
+            Zero bloat. Infinite utilities. Drop your files, hit export, and let
+            the tools do the heavy lifting.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 w-full justify-center max-w-2xl mb-3">
+            <Link
+              href="/tools"
+              className="flex items-center justify-center gap-2 h-14 px-8 rounded-2xl bg-[#fb8500] hover:bg-[#e07600] text-white font-bold transition-all shadow-xl shadow-[#fb8500]/30 text-base"
+            >
+              <RocketIcon size={20} weight="bold" />
+              Try Instantly — No Signup Needed
+            </Link>
+
+            <Link
+              href="/signup"
+              className="flex items-center justify-center gap-2 h-14 px-8 rounded-2xl border-2 border-[#fb8500]/40 hover:bg-[#fb8500]/10 text-[#121212] font-bold transition-colors text-base"
+            >
+              <CrownIcon
+                size={20}
+                weight="bold"
+                className="text-[#fb8500]"
+              />
+              Create Free Account
+            </Link>
+          </div>
+
+          {/* Trust Microcopy */}
+          <p className="text-xs text-[#555555] mb-12 flex items-center justify-center gap-1.5 flex-wrap">
+            <CheckCircleIcon
+              size={14}
+              weight="fill"
+              className="text-[#fb8500]"
+            />
+            Free forever plan &nbsp;·&nbsp;
+            <ShieldCheckIcon
+              size={14}
+              weight="fill"
+              className="text-[#fb8500]"
+            />
+            Files delete option &nbsp;·&nbsp;
+            <LightningIcon
+              size={14}
+              weight="fill"
+              className="text-[#fb8500]"
+            />
+            No credit card required
+          </p>
+        </section>
+
+        {/* =====================================
+            LIVE TOOLS SECTION
+        ===================================== */}
+
+        <section
+          id="tools"
+          className="w-full max-w-7xl mx-auto px-6 pb-24"
+        >
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/30 text-[#fb8500] text-[10px] font-bold uppercase tracking-widest mb-3">
-              Why Create an Account?
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/30 text-[#fb8500] text-[10px] font-bold uppercase tracking-widest mb-4">
+              <SparkleIcon size={14} weight="fill" />
+              MeetTools Toolkit
             </span>
 
             <h2 className="text-3xl md:text-5xl font-black text-[#121212] mb-4 leading-tight">
-              Upload Once.{" "}
-              <span className="text-[#fb8500]">Reuse Forever.</span>
+              Complex Tasks.{" "}
+              <span className="text-[#fb8500]">Simple Solutions.</span>
             </h2>
 
             <p className="text-sm md:text-base text-[#555555] leading-relaxed">
-              With an account, your files stay securely in your personal
-              workspace — resize the same asset today, convert formats
-              tomorrow, or compress next week.{" "}
-              <strong className="text-[#121212]">
-                Never upload the same file twice.
-              </strong>
+              Everything you need to resize images, enhance quality, and
+              convert documents — all in one place.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Benefit 1 */}
-            <div className="bg-white p-8 rounded-3xl border-2 border-[#fb8500]/20 shadow-xl shadow-[#fb8500]/5 hover:border-[#fb8500] transition-all group">
-              <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/20 w-fit mb-6 group-hover:scale-110 transition-transform">
-                <RepeatIcon size={28} weight="duotone" />
-              </div>
+          {/* Tools Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {liveTools.map((tool) => {
+              const ToolIcon = tool.icon;
 
-              <h3 className="text-lg font-bold text-[#121212] mb-2">
-                Reuse Files Across All Tools
-              </h3>
+              return (
+                <Link
+                  key={tool.name}
+                  href={tool.href}
+                  className="group relative bg-white p-6 rounded-3xl border-2 border-[#fb8500]/15 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 hover:shadow-xl hover:shadow-[#fb8500]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col min-h-[235px] overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 w-full h-1 bg-[#fb8500] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
 
-              <p className="text-xs text-[#555555] leading-relaxed mb-4">
-                Upload your asset once and utilize it across multiple utilities
-                — resize today, convert to WebP tomorrow, or compress anytime
-                without re-uploading.
-              </p>
+                  {/* Card Header */}
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="p-3.5 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/15 group-hover:bg-[#fb8500] group-hover:text-white transition-all duration-300 group-hover:scale-105">
+                      <ToolIcon size={27} weight="duotone" />
+                    </div>
 
-              <div className="flex items-center gap-2 text-[10px] font-bold text-[#fb8500] uppercase tracking-wider">
-                <CheckCircleIcon size={14} weight="fill" />
-                Members Only
-              </div>
-            </div>
-
-            {/* Benefit 2 */}
-            <div className="bg-white p-8 rounded-3xl border-2 border-[#fb8500]/20 shadow-xl shadow-[#fb8500]/5 hover:border-[#fb8500] transition-all group">
-              <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/20 w-fit mb-6 group-hover:scale-110 transition-transform">
-                <FolderIcon size={28} weight="duotone" />
-              </div>
-
-              <h3 className="text-lg font-bold text-[#121212] mb-2">
-                Persistent Cloud History
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed mb-4">
-                Every processed result is securely stored in your dashboard
-                for 24 hours. Access your export history and re-download
-                anytime without data loss.
-              </p>
-
-              <div className="flex items-center gap-2 text-[10px] font-bold text-[#fb8500] uppercase tracking-wider">
-                <CheckCircleIcon size={14} weight="fill" />
-                Members Only
-              </div>
-            </div>
-
-            {/* Benefit 3 */}
-            <div className="bg-[#121212] p-8 rounded-3xl border-2 border-[#fb8500]/30 shadow-xl relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#fb8500]/10 rounded-full blur-2xl" />
-
-              <div className="p-4 bg-white/5 text-[#fff3ec]/50 rounded-2xl border border-white/10 w-fit mb-6">
-                <UserIcon size={28} weight="duotone" />
-              </div>
-
-              <h3 className="text-lg font-bold text-white mb-2">
-                Guest Mode: Process & Discard
-              </h3>
-
-              <p className="text-xs text-[#fff3ec]/70 leading-relaxed mb-4">
-                In guest mode, your file is processed for immediate download,
-                then permanently purged. Refreshing the page clears session
-                data, requiring a fresh upload.
-              </p>
-
-              <div className="flex items-center gap-2 text-[10px] font-bold text-[#fff3ec]/50 uppercase tracking-wider">
-                <XCircleIcon size={14} weight="fill" />
-                No Reuse · No Saved History
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* TOOLS PREVIEW GRID */}
-        <div className="w-full max-w-5xl mb-32 text-left">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#fb8500]/10 border border-[#fb8500]/30 text-[#fb8500] text-[10px] font-bold uppercase tracking-widest mb-3">
-              The Toolkit
-            </span>
-
-            <h2 className="text-3xl md:text-4xl font-black text-[#121212] mb-3">
-              Every Tool You Need.{" "}
-              <span className="text-[#fb8500]">One Dashboard.</span>
-            </h2>
-
-            <p className="text-sm text-[#555555]">
-              Start free — advanced utilities unlock with your free account.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* Image Resize */}
-            <Link
-              href="/tools/resize"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl group-hover:scale-110 transition-transform">
-                  <ImagesIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#fb8500]/10 text-[#fb8500] text-[9px] font-bold border border-[#fb8500]/20">
-                  Available Now
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                Image Resize & Format
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Resize, convert formats to WebP/AVIF, and control compression
-                quality.
-              </p>
-            </Link>
-
-            {/* Files Compress */}
-            <Link
-              href="/tools/enhance"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer relative overflow-hidden"
-            >
-
-
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl">
-                  <ImagesIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#fb8500]/10 text-[#fb8500] text-[9px] font-bold border border-[#fb8500]/20">
-                  Available Now
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                Image Enhancer
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Enhance image resolution, remove noise, and upscale images while maintaining quality.
-              </p>
-            </Link>
-
-            {/* PDF Converter */}
-            <Link
-              href="/signup"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer relative overflow-hidden"
-            >
-              <div className="absolute top-4 right-4">
-                <LockIcon size={16} weight="fill" className="text-[#555555]/40" />
-              </div>
-
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fff3ec] text-[#555555]/60 rounded-2xl">
-                  <FilePdfIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#121212] text-white text-[9px] font-bold">
-                  Coming Soon
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                PDF Converter & Merge
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Convert images to PDF, merge documents, split, and optimize
-                PDFs.
-              </p>
-            </Link>
-
-            {/* ZIP Compressor */}
-            <Link
-              href="/signup"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer relative overflow-hidden"
-            >
-              <div className="absolute top-4 right-4">
-                <LockIcon size={16} weight="fill" className="text-[#555555]/40" />
-              </div>
-
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fff3ec] text-[#555555]/60 rounded-2xl">
-                  <FileArchiveIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#121212] text-white text-[9px] font-bold">
-                  Coming Soon
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                Bulk ZIP Compressor
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Process up to 50 files simultaneously and export neatly
-                packaged ZIP archives.
-              </p>
-            </Link>
-
-            {/* Job History */}
-            <Link
-              href="/signup"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer relative overflow-hidden"
-            >
-              <div className="absolute top-4 right-4">
-                <LockIcon size={16} weight="fill" className="text-[#555555]/40" />
-              </div>
-
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fff3ec] text-[#555555]/60 rounded-2xl">
-                  <FolderIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#121212] text-white text-[9px] font-bold">
-                  Coming Soon
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                Passport Size Photo Generator
-              </h3>
-              Genrate passport size photos.
-              <p className="text-xs text-[#555555] leading-relaxed">
-
-              </p>
-            </Link>
-
-            {/* Priority Queue */}
-            <Link
-              href="/signup"
-              className="group bg-white p-6 rounded-3xl border-2 border-[#fb8500]/20 hover:border-[#fb8500] shadow-lg shadow-[#fb8500]/5 transition-all cursor-pointer relative overflow-hidden"
-            >
-              <div className="absolute top-4 right-4">
-                <LockIcon size={16} weight="fill" className="text-[#555555]/40" />
-              </div>
-
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#fff3ec] text-[#555555]/60 rounded-2xl">
-                  <ClockIcon size={26} weight="duotone" />
-                </div>
-
-                <span className="px-2.5 py-1 rounded-full bg-[#121212] text-white text-[9px] font-bold">
-                  Coming Soon
-                </span>
-              </div>
-
-              <h3 className="text-base font-bold text-[#121212] mb-1">
-                Watermark Remover
-              </h3>
-
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Remove watermarks from images .
-              </p>
-            </Link>
-          </div>
-        </div>
-
-        {/* HOW IT WORKS */}
-        <div className="w-full mb-24 text-left">
-          <div className="text-center max-w-xl mx-auto mb-14">
-            <h2 className="text-3xl font-black text-[#121212] mb-3">
-              How Our Suite Works
-            </h2>
-
-            <p className="text-sm text-[#555555]">
-              Access any utility, configure your parameters, and export in
-              seconds.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Step 1 */}
-            <div className="bg-white p-8 rounded-3xl border border-[#fb8500]/20 shadow-xl shadow-[#fb8500]/5 relative flex flex-col justify-between group hover:border-[#fb8500] transition-all">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/20 group-hover:scale-110 transition-transform">
-                    <UploadSimpleIcon size={28} weight="duotone" />
+                    <span className="px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-[9px] font-bold border border-green-200 whitespace-nowrap">
+                      Available Now
+                    </span>
                   </div>
 
-                  <span className="text-3xl font-black text-[#fb8500]/20">
-                    01
-                  </span>
-                </div>
+                  {/* Card Content */}
+                  <div className="flex-1">
+                    <p className="text-[9px] font-bold text-[#fb8500] tracking-widest uppercase mb-2">
+                      {tool.category}
+                    </p>
 
-                <h3 className="text-lg font-bold text-[#121212] mb-2">
-                  Choose & Upload
-                </h3>
+                    <h3 className="text-base font-bold text-[#121212] mb-2 group-hover:text-[#e07600] transition-colors">
+                      {tool.name}
+                    </h3>
 
-                <p className="text-xs text-[#555555] leading-relaxed">
-                  Select your desired utility and drop your files securely into
-                  the browser workspace.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-white p-8 rounded-3xl border border-[#fb8500]/20 shadow-xl shadow-[#fb8500]/5 relative flex flex-col justify-between group hover:border-[#fb8500] transition-all">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/20 group-hover:scale-110 transition-transform">
-                    <SlidersHorizontalIcon size={28} weight="duotone" />
+                    <p className="text-xs text-[#555555] leading-relaxed">
+                      {tool.description}
+                    </p>
                   </div>
 
-                  <span className="text-3xl font-black text-[#fb8500]/20">
-                    02
-                  </span>
-                </div>
+                  {/* Card Footer */}
+                  <div className="mt-5 pt-4 border-t border-[#fb8500]/10 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#fb8500]">
+                      Use Tool
+                    </span>
 
-                <h3 className="text-lg font-bold text-[#121212] mb-2">
-                  Configure Settings
-                </h3>
-
-                <p className="text-xs text-[#555555] leading-relaxed">
-                  Apply custom dimensions, scaling rules, or format parameters
-                  with real-time preview rendering.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-white p-8 rounded-3xl border border-[#fb8500]/20 shadow-xl shadow-[#fb8500]/5 relative flex flex-col justify-between group hover:border-[#fb8500] transition-all">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="p-4 bg-[#fb8500]/10 text-[#fb8500] rounded-2xl border border-[#fb8500]/20 group-hover:scale-110 transition-transform">
-                    <DownloadSimpleIcon size={28} weight="duotone" />
+                    <div className="w-8 h-8 rounded-full bg-[#fb8500]/10 text-[#fb8500] flex items-center justify-center group-hover:bg-[#fb8500] group-hover:text-white group-hover:translate-x-1 transition-all">
+                      <ArrowRightIcon size={16} weight="bold" />
+                    </div>
                   </div>
+                </Link>
+              );
+            })}
+          </div>
 
-                  <span className="text-3xl font-black text-[#fb8500]/20">
-                    03
-                  </span>
+          {/* All Tools Link */}
+          <div className="text-center mt-10">
+            <Link
+              href="/tools"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border-2 border-[#fb8500]/40 hover:border-[#fb8500] hover:bg-[#fb8500]/10 text-[#121212] font-bold text-sm transition-all"
+            >
+              Explore All Tools
+              <ArrowRightIcon size={17} weight="bold" />
+            </Link>
+          </div>
+        </section>
+
+        {/* =====================================
+            MEETTOOLS BRANDING SECTION
+        ===================================== */}
+
+        <section className="w-full px-6 pb-24">
+          <div className="max-w-7xl mx-auto">
+            <div className="border-t border-[#fb8500]/25 pt-14 md:pt-20">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+                {/* Brand Identity */}
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.2em] font-bold text-[#888888] mb-6">
+                    Tools made simple
+                  </p>
+
+                  <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.08] text-[#121212]">
+                    Less Effort.
+                    <br />
+                    <span className="text-[#fb8500]">More Done.</span>
+                  </h2>
+
+                  <p className="mt-6 max-w-lg text-sm md:text-base leading-7 text-[#666666]">
+                    MeetTools makes everyday digital tasks easier. Resize images,
+                    enhance visuals, and convert documents with simple online tools
+                    designed to save your time and keep your workflow moving.
+                  </p>
+
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <Link
+                      href="/tools"
+                      className="inline-flex items-center gap-3 bg-[#fb8500] hover:bg-[#e07600] text-white px-7 py-3.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-[#fb8500]/20"
+                    >
+                      Explore Our Tools
+                      <ArrowRightIcon size={17} weight="bold" />
+                    </Link>
+
+                    <span className="text-xs text-[#777777] font-medium">
+                      Simple. Fast. Accessible.
+                    </span>
+                  </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-[#121212] mb-2">
-                  Instant Download
-                </h3>
+                {/* Brand Message */}
+                <div className="lg:pl-10 lg:border-l lg:border-[#fb8500]/20">
+                  <p className="text-[10px] uppercase tracking-[0.25em] font-black text-[#fb8500] mb-7">
+                    WHAT YOU CAN DO WITH MEETTOOLS
+                  </p>
 
-                <p className="text-xs text-[#555555] leading-relaxed">
-                  Export your optimized, high-quality assets instantly with
-                  absolute data privacy.
-                </p>
+                  <div className="space-y-0">
+                    <div className="py-5 border-b border-[#121212]/10 flex items-center justify-between gap-4 group">
+                      <div>
+                        <h3 className="text-lg md:text-xl font-bold text-[#121212] group-hover:text-[#fb8500] transition-colors">
+                          Image Processing
+                        </h3>
+                        <p className="text-xs text-[#777777] mt-1">
+                          Resize, enhance and optimize images.
+                        </p>
+                      </div>
+
+                      <ImagesIcon
+                        size={28}
+                        weight="duotone"
+                        className="text-[#fb8500] shrink-0"
+                      />
+                    </div>
+
+                    <div className="py-5 border-b border-[#121212]/10 flex items-center justify-between gap-4 group">
+                      <div>
+                        <h3 className="text-lg md:text-xl font-bold text-[#121212] group-hover:text-[#fb8500] transition-colors">
+                          Document Conversion
+                        </h3>
+                        <p className="text-xs text-[#777777] mt-1">
+                          Convert PDFs, Word and Excel files.
+                        </p>
+                      </div>
+
+                      <FilePdfIcon
+                        size={28}
+                        weight="duotone"
+                        className="text-[#fb8500] shrink-0"
+                      />
+                    </div>
+
+                    <div className="py-5 border-b border-[#121212]/10 flex items-center justify-between gap-4 group">
+                      <div>
+                        <h3 className="text-lg md:text-xl font-bold text-[#121212] group-hover:text-[#fb8500] transition-colors">
+                          Easy Online Access
+                        </h3>
+                        <p className="text-xs text-[#777777] mt-1">
+                          Use available tools directly in your browser.
+                        </p>
+                      </div>
+
+                      <LightningIcon
+                        size={28}
+                        weight="duotone"
+                        className="text-[#fb8500] shrink-0"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Brand Statement */}
+              <div className="mt-16 md:mt-20 flex flex-col md:flex-row justify-between items-start md:items-end gap-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#999999] mb-2">
+                    MeetTools Online
+                  </p>
+
+                  <p className="text-xl md:text-2xl font-black text-[#121212]">
+                    Your everyday tools,{" "}
+                    <span className="text-[#fb8500]">all in one place.</span>
+                  </p>
+                </div>
+
+                <Link
+                  href="/tools"
+                  className="text-sm font-bold text-[#fb8500] hover:text-[#e07600] inline-flex items-center gap-2 transition-colors"
+                >
+                  Discover MeetTools
+                  <ArrowRightIcon size={16} weight="bold" />
+                </Link>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+
       </main>
 
-      {/* Cookie Consent Banner */}
+      {/* =====================================
+          COOKIE CONSENT BANNER
+      ===================================== */}
+
       {cookieConsent !== "accepted" &&
         cookieConsent !== "rejected" &&
         cookieConsent !== "loading" && (

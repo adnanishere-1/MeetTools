@@ -26,6 +26,9 @@ import {
     deleteFromImageKit,
 } from "../config/imagekit";
 
+import { hashCacheValue } from "../config/cacheKey.js";
+import { deleteCacheByPattern } from "../service/cache.service";
+
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -130,6 +133,38 @@ function validateActor(actor: ImageEnhancerActor): void {
     ) {
         throw new ImageEnhancerValidationError(
             "Invalid authenticated user identity.",
+        );
+    }
+}
+
+/**
+ * Clears only the history cache belonging to this image enhancer actor.
+ * User and guest cache namespaces remain isolated.
+ */
+async function invalidateImageEnhancerHistoryCache(
+    actor: ImageEnhancerActor,
+): Promise<void> {
+    try {
+        const ownerCacheId =
+            actor.actorType === ImageEnhancerActorType.USER
+                ? `user:${actor.actorId}`
+                : actor.actorType === ImageEnhancerActorType.GUEST
+                    ? `guest:${actor.actorId}`
+                    : null;
+
+        if (!ownerCacheId) {
+            return;
+        }
+
+        const ownerHash = hashCacheValue(ownerCacheId);
+
+        await deleteCacheByPattern(
+            `meettools:v1:history:${ownerHash}:*`,
+        );
+    } catch (error) {
+        console.error(
+            "[ImageEnhancer] History cache invalidation failed:",
+            error,
         );
     }
 }
@@ -545,6 +580,9 @@ export async function createEnhancementJob({
         jobCreated = true;
         preserveImageKitInput = true;
 
+        // New job changes this owner's history list.
+        await invalidateImageEnhancerHistoryCache(actor);
+
         try {
             await imageEnhancerQueue.add(
                 QUEUE_JOB_NAME,
@@ -587,6 +625,9 @@ export async function createEnhancementJob({
             }
 
             await refundDailyQuota(jobId);
+
+            // Job failed and quota was refunded; refresh history again.
+            await invalidateImageEnhancerHistoryCache(actor);
 
             preserveImageKitInput = false;
 

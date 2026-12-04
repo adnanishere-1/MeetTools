@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 import type {
@@ -17,6 +18,14 @@ import {
 import { resizeQueue } from "../queues/imageQueue.js";
 import { redis } from "../config/redis.js";
 import { Job } from "../models/Job.model.js";
+
+import {
+  deleteCacheByPattern,
+} from "../service/cache.service.js";
+
+import {
+  hashCacheValue,
+} from "../config/cacheKey.js";
 
 // Configuration
 const DAILY_LIMIT = 20;
@@ -40,6 +49,36 @@ type ImageRequest = Request & {
   };
   guestId?: string;
 };
+
+// =====================================
+// History Cache Invalidation
+// =====================================
+
+async function invalidateImageHistoryCache(
+  userId?: string,
+  guestId?: string
+): Promise<void> {
+  try {
+    const ownerCacheId = userId
+      ? `user:${userId}`
+      : guestId
+        ? `guest:${guestId}`
+        : null;
+
+    if (!ownerCacheId) return;
+
+    const ownerHash = hashCacheValue(ownerCacheId);
+
+    await deleteCacheByPattern(
+      `meettools:v1:history:${ownerHash}:*`
+    );
+  } catch (error) {
+    console.error(
+      "[ImageController] History cache invalidation failed:",
+      error
+    );
+  }
+}
 
 // Helpers
 function getAuthenticatedUserId(
@@ -522,6 +561,12 @@ async function queueImageProcessing(
     );
 
     queueAdded = true;
+
+    // Invalidate only this owner's history cache.
+    await invalidateImageHistoryCache(
+      userId,
+      guestId
+    );
 
     return res
       .status(STATUS_CODES.CREATED)

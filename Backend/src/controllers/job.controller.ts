@@ -15,6 +15,22 @@ import type {
   AuthenticatedRequest,
 } from "../middlewares/auth.middleware.js";
 
+import {
+  getCache,
+  setCache,
+  deleteCacheByPattern,
+} from "../service/cache.service.js";
+
+import {
+  hashCacheValue,
+} from "../config/cacheKey.js";
+
+// =====================================
+// Cache Configuration
+// =====================================
+
+const JOBS_CACHE_TTL = 120;
+
 // =====================================
 // Helpers
 // =====================================
@@ -102,6 +118,44 @@ const getCancellationKey = (jobId: string) =>
   `meetools:cancel-resize:${jobId}`;
 
 // =====================================
+// Jobs History Cache Helpers
+// =====================================
+
+function createJobsCacheKey(
+  userId: string,
+  page: number,
+  limit: number,
+  status?: string
+): string {
+  const ownerHash = hashCacheValue(`user:${userId}`);
+
+  return [
+    `meettools:v1:history:${ownerHash}`,
+    "jobs",
+    `page:${page}`,
+    `limit:${limit}`,
+    `status:${status || "all"}`,
+  ].join(":");
+}
+
+async function invalidateUserJobsCache(
+  userId: string
+): Promise<void> {
+  try {
+    const ownerHash = hashCacheValue(`user:${userId}`);
+
+    await deleteCacheByPattern(
+      `meettools:v1:history:${ownerHash}:*`
+    );
+  } catch (error) {
+    console.error(
+      "[JobsController] Jobs history cache invalidation failed:",
+      error
+    );
+  }
+}
+
+// =====================================
 // Get User Jobs
 // GET /api/v1/jobs
 // =====================================
@@ -144,6 +198,28 @@ export const getUserJobs = asyncHandler(
         | "failed";
     }
 
+    const cacheKey = createJobsCacheKey(
+      userId,
+      page,
+      limit,
+      typeof status === "string" ? status : undefined
+    );
+
+    // Redis cache lookup
+    const cachedResult = await getCache<{
+      success: boolean;
+      count: number;
+      total: number;
+      currentPage: number;
+      totalPages: number;
+      jobs: unknown[];
+      message: string;
+    }>(cacheKey);
+
+    if (cachedResult) {
+      return res.status(STATUS_CODES.OK).json(cachedResult);
+    }
+
     const skip = (page - 1) * limit;
 
     const [jobs, totalJobs] = await Promise.all([
@@ -156,7 +232,7 @@ export const getUserJobs = asyncHandler(
       Job.countDocuments(query),
     ]);
 
-    return res.status(STATUS_CODES.OK).json({
+    const responseData = {
       success: true,
       count: jobs.length,
       total: totalJobs,
@@ -164,7 +240,16 @@ export const getUserJobs = asyncHandler(
       totalPages: Math.ceil(totalJobs / limit),
       jobs,
       message: "User jobs history retrieved successfully from database",
-    });
+    };
+
+    // Redis cache write - 120 seconds
+    await setCache(
+      cacheKey,
+      responseData,
+      JOBS_CACHE_TTL
+    );
+
+    return res.status(STATUS_CODES.OK).json(responseData);
   }
 );
 
@@ -251,6 +336,8 @@ export const deleteJob = asyncHandler(
         userId,
       });
 
+      await invalidateUserJobsCache(userId);
+
       return res.status(STATUS_CODES.OK).json({
         success: true,
         message: "Job deleted successfully",
@@ -293,6 +380,8 @@ export const deleteJob = asyncHandler(
 
       await redis.del(getCancellationKey(id));
 
+      await invalidateUserJobsCache(userId);
+
       return res.status(STATUS_CODES.OK).json({
         success: true,
         message: "Queued job deleted successfully",
@@ -312,6 +401,8 @@ export const deleteJob = asyncHandler(
       });
 
       await redis.del(getCancellationKey(id));
+
+      await invalidateUserJobsCache(userId);
 
       return res.status(STATUS_CODES.OK).json({
         success: true,

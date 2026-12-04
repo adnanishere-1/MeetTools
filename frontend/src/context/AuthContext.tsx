@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -6,12 +7,14 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 
 import axios from "axios";
 import { usePathname } from "next/navigation";
 import API from "@/lib/api";
+import { clearUserJobsCache } from "@/services/jobService";
 
 export type UserRole = "user" | "admin";
 
@@ -95,8 +98,23 @@ function notifyOtherTabsAboutAuthChange(): void {
       String(Date.now())
     );
   } catch (error) {
-    console.warn("Unable to sync authentication across tabs:", error);
+    console.warn(
+      "Unable to sync authentication across tabs:",
+      error
+    );
   }
+}
+
+function getUserCacheIdentity(
+  user: AuthUser | null
+): string | null {
+  if (!user) return null;
+
+  return (
+    user.id ||
+    user._id ||
+    user.email.trim().toLowerCase()
+  );
 }
 
 function getErrorMessage(
@@ -173,12 +191,43 @@ export function AuthProvider({
   const [error, setError] =
     useState<string | null>(null);
 
+  const authUserRef =
+    useRef<AuthUser | null>(null);
+
   const isAuthenticated =
     user !== null;
 
   const isAdminRoute =
     pathname === "/admin" ||
     pathname.startsWith("/admin/");
+
+  // ==================================
+  // Update authenticated user and
+  // isolate user-specific cache
+  // ==================================
+
+  const setAuthenticatedUser =
+    useCallback(
+      (nextUser: AuthUser | null) => {
+        const previousIdentity =
+          getUserCacheIdentity(
+            authUserRef.current
+          );
+
+        const nextIdentity =
+          getUserCacheIdentity(nextUser);
+
+        if (
+          previousIdentity !== nextIdentity
+        ) {
+          clearUserJobsCache();
+        }
+
+        authUserRef.current = nextUser;
+        setUser(nextUser);
+      },
+      []
+    );
 
   // ==================================
   // Restore and verify session
@@ -199,7 +248,7 @@ export function AuthProvider({
         const currentUser =
           extractUser(response.data);
 
-        setUser(currentUser);
+        setAuthenticatedUser(currentUser);
         setError(null);
 
         return currentUser;
@@ -210,7 +259,8 @@ export function AuthProvider({
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          setUser(null);
+          clearUserJobsCache();
+          setAuthenticatedUser(null);
           return null;
         }
 
@@ -228,7 +278,7 @@ export function AuthProvider({
       } finally {
         setLoading(false);
       }
-    }, []);
+    }, [setAuthenticatedUser]);
 
   // ==================================
   // Initial session check
@@ -343,7 +393,10 @@ export function AuthProvider({
         );
       }
 
-      setUser(loggedInUser);
+      setAuthenticatedUser(loggedInUser);
+
+      // Clear jobs cache on successful login.
+      clearUserJobsCache();
 
       // Notify other tabs/windows that the shared cookie changed.
       notifyOtherTabsAboutAuthChange();
@@ -559,7 +612,8 @@ export function AuthProvider({
           {}
         );
 
-        setUser(null);
+        clearUserJobsCache();
+        setAuthenticatedUser(null);
 
         // Notify other tabs/windows that the shared session ended.
         notifyOtherTabsAboutAuthChange();
@@ -580,7 +634,7 @@ export function AuthProvider({
       } finally {
         setLoading(false);
       }
-    }, []);
+    }, [setAuthenticatedUser]);
 
   // ==================================
   // Refresh User

@@ -74,3 +74,26 @@ export const authLimiter = rateLimit({
     });
   },
 });
+// =====================================
+// Document & Image Tool Limiter
+// Maximum 10 requests per minute
+// =====================================
+
+export const toolLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+
+  store: createRedisStore("rate-limit:tools:"),
+
+  skip: (req) => req.method === "OPTIONS",
+
+  handler: (_req, res) => {
+    res.status(429).json({
+      success: false,
+      message: "Maximum 10 tool requests allowed per minute. Please try again later.",
+    });
+  },
+});
