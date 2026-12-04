@@ -3,12 +3,12 @@ FROM node:24-bookworm-slim
 
 WORKDIR /app
 
-# Install LibreOffice only
+# Install LibreOffice
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libreoffice \
     && rm -rf /var/lib/apt/lists/*
 
-# Install existing backend dependencies
+# Install dependencies
 COPY package*.json ./
 RUN npm install --include=dev
 
@@ -18,8 +18,12 @@ COPY . .
 # Build TypeScript
 RUN npm run build
 
-# LibreOffice executable path
+# Remove development dependencies after build
+RUN npm prune --omit=dev
+
+# Production environment
+ENV NODE_ENV=production
 ENV LIBREOFFICE_PATH=/usr/bin/soffice
 
-# Start existing Express backend
+# Start backend
 CMD ["npm", "start"]
