@@ -33,10 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // =====================================
     // PDF & WORD CONVERSION
     // =====================================
-    {
-      url: `${BASE_URL}/tools/pdf-word`,
-      priority: 0.8,
-    },
+    
     {
       url: `${BASE_URL}/tools/word-pdf`,
       priority: 0.8,
