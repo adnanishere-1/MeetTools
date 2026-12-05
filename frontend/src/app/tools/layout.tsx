@@ -1,12 +1,8 @@
 
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { getSEO } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Free Online Image Resizer | MeetTools",
-  description:
-    "Resize images online to custom dimensions or preset sizes. Use MeetTools to quickly resize your images for free.",
-};
+export const metadata = getSEO("resize");
 
 export default function ResizeLayout({
   children,
@@ -15,3 +11,4 @@ export default function ResizeLayout({
 }) {
   return <>{children}</>;
 }
+  

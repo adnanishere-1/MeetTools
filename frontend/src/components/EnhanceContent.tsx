@@ -12,7 +12,7 @@ const improvements = [
     text: "Make smaller or low-resolution images larger while improving their overall appearance.",
   },
   {
-    title: "Customize backgrounds",
+    title: "Customize image backgrounds",
     text: "Adjust the available background settings to get the image appearance you want before downloading.",
   },
 ];
@@ -20,15 +20,15 @@ const improvements = [
 const steps = [
   {
     title: "Upload your image",
-    text: "Select a JPG, PNG or WebP image from your device to get started with online image enhancement.",
+    text: "Select a supported JPG, PNG or WebP image from your device to get started with online image enhancement.",
   },
   {
     title: "Adjust image enhancement settings",
-    text: "Choose the available enhancement options and customize the background if needed.",
+    text: "Choose the available enhancement options and customize the background if needed. Available settings depend on the tool.",
   },
   {
     title: "Preview and download",
-    text: "Review your enhanced photo and download the improved image to your device.",
+    text: "Review your enhanced photo and download the processed image to your device.",
   },
 ];
 
@@ -41,18 +41,24 @@ const tips = [
 
 function EnhanceGuide() {
   return (
-    <section className="w-full bg-[#fff3ec] font-sans text-[#121212] pt-16 px-6">
+    <section
+      className="w-full bg-[#fff3ec] font-sans text-[#121212] pt-16 px-6"
+      aria-labelledby="enhance-guide-heading"
+    >
       <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-black mb-4">
+        <h2
+          id="enhance-guide-heading"
+          className="text-3xl md:text-4xl font-black mb-4"
+        >
           How to Enhance Image Quality Online
         </h2>
 
         <p className="text-sm md:text-base text-[#555555] leading-relaxed mb-10">
           Looking for a simple way to enhance image quality online? MeetTools
-          provides a free online image enhancer that helps improve the
-          appearance of photos without installing desktop software. Upload
-          your image, adjust the available enhancement settings and customize
-          the background before downloading the result. Use it for profile
+          provides an online image enhancer that helps improve the appearance
+          of photos without installing desktop software. Upload your image,
+          adjust the available enhancement settings and customize the
+          background before downloading the result. Use it for profile
           pictures, product photos, social media images and everyday
           photographs.
         </p>
@@ -86,9 +92,12 @@ function EnhanceGuide() {
               className="bg-white rounded-2xl border-2 border-[#fb8500]/20 p-5"
             >
               <p className="font-bold">
-                <span className="text-[#c2410c]">{index + 1}.</span>{" "}
+                <span className="text-[#c2410c]">
+                  {index + 1}.
+                </span>{" "}
                 {step.title}
               </p>
+
               <p className="text-sm text-[#555555] mt-1 leading-relaxed">
                 {step.text}
               </p>
@@ -100,11 +109,15 @@ function EnhanceGuide() {
           Tips for Better Image Enhancement Results
         </h3>
 
-        <ul className="space-y-2 mb-6 list-disc pl-5 text-sm text-[#555555] leading-relaxed">
+        <ul className="space-y-2 mb-8 list-disc pl-5 text-sm text-[#555555] leading-relaxed">
           {tips.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ul>
+
+        <h3 className="text-xl font-black mb-3">
+          Resize or Compress Your Enhanced Image
+        </h3>
 
         <p className="text-sm text-[#555555] leading-relaxed">
           After improving your photo, you may need to change its dimensions
@@ -127,7 +140,7 @@ const enhanceFaqs = [
   {
     question: "Is the MeetTools Image Enhancer free to use?",
     answer:
-      "Yes. You can use the MeetTools Image Enhancer online without installing desktop software. Check the tool for any account or usage requirements.",
+      "MeetTools provides an online image enhancement tool. You can check the tool for current account and usage requirements before processing your images.",
   },
   {
     question: "How can I enhance image quality online?",
@@ -137,7 +150,7 @@ const enhanceFaqs = [
   {
     question: "Which image formats can I enhance?",
     answer:
-      "You can upload common image formats such as JPG, PNG and WebP. Use the highest-quality original image available for better results.",
+      "The Image Enhancer supports JPG, JPEG, PNG and WebP input images. Upload the highest-quality original image available for better results.",
   },
   {
     question: "Will enhancing an image change my original file?",
@@ -157,12 +170,22 @@ const enhanceFaqs = [
   {
     question: "Can I resize an image after enhancing it?",
     answer:
-      "Yes. You can use the MeetTools Image Resizer to change image dimensions, adjust quality and prepare your image for uploading.",
+      "Yes. You can use the MeetTools Image Resizer to change image dimensions, adjust output quality and prepare your image for uploading.",
+  },
+  {
+    question: "Do I need to install software to enhance images?",
+    answer:
+      "No. MeetTools provides an online image enhancer that you can access through a web browser without installing desktop software.",
   },
   {
     question: "How long are uploaded images stored?",
     answer:
-      "Uploaded files are automatically deleted after 24 hours.",
+      "Uploaded files are subject to automatic deletion after 24 hours. Check the applicable storage policy for the exact handling of guest and account files.",
+  },
+  {
+    question: "Does image enhancement always improve photo quality?",
+    answer:
+      "Results depend on the original image resolution, quality, compression and available details. Enhancement can improve the appearance of some images, but perfect results cannot be guaranteed for every photo.",
   },
 ];
 

@@ -414,44 +414,311 @@ export default function PdfToPng() {
           </div>
         )}
 
-        {/* INSTRUCTIONS */}
+        {/* SEO CONTENT */}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert PDF to PNG
-            </h2>
+          <>
+            {/* INSTRUCTIONS */}
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop your PDF document.",
-                "Review your selected PDF file.",
-                "Click Convert PDF to PNG.",
-                "Wait for processing and download your PNG images.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
-                  </span>
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert PDF to PNG
+              </h2>
 
-                  <p className="pt-1 text-sm leading-relaxed text-[#666666]">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
-              <p className="text-xs leading-relaxed text-[#777777]">
-                <span className="font-extrabold text-[#e87500]">
-                  Tip:{" "}
-                </span>
-                Each page of your PDF will be converted into a separate PNG
-                image. Make sure your PDF is clear and within the 25MB
-                file size limit.
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Convert your PDF document into PNG images with the
+                MeetTools online PDF to PNG converter. Follow these
+                simple steps to get your images.
               </p>
-            </div>
-          </section>
+
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop your PDF document.",
+                  "Review your selected PDF file.",
+                  "Click Convert PDF to PNG.",
+                  "Wait for processing and download your PNG images.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
+
+                    <p className="pt-1 text-sm leading-relaxed text-[#666666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
+                <p className="text-xs leading-relaxed text-[#777777]">
+                  <span className="font-extrabold text-[#e87500]">
+                    Tip:{" "}
+                  </span>
+                  Each page of your PDF will be converted into a separate PNG
+                  image. Make sure your PDF is clear and within the 25MB
+                  file size limit.
+                </p>
+              </div>
+            </section>
+
+            {/* INTRODUCTION */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Convert PDF to PNG Online for Free
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666666]">
+                <p>
+                  Looking for an easy way to convert PDF pages into PNG
+                  images? MeetTools provides a simple online PDF to PNG
+                  converter that turns your PDF document pages into
+                  individual image files without requiring desktop software.
+                </p>
+
+                <p>
+                  PNG is a widely supported image format that is useful
+                  for document previews, presentations, digital designs,
+                  screenshots, and sharing individual pages. Converting
+                  your PDF into PNG images makes it easier to use document
+                  pages in applications that support image files.
+                </p>
+
+                <p>
+                  Simply upload your PDF document, start the conversion,
+                  and wait for processing to finish. Your converted PNG
+                  images will be available to download when the conversion
+                  is complete.
+                </p>
+              </div>
+            </section>
+
+            {/* FEATURES */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Features of Our PDF to PNG Converter
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Convert your PDF pages into PNG images through a
+                straightforward online process.
+              </p>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    title: "PDF Page Conversion",
+                    description:
+                      "Convert the pages of your PDF document into separate PNG image files.",
+                  },
+                  {
+                    title: "PNG Image Format",
+                    description:
+                      "Get your converted PDF pages in the widely supported PNG image format.",
+                  },
+                  {
+                    title: "Original Page Appearance",
+                    description:
+                      "The conversion aims to retain the original page layout, colors, and proportions.",
+                  },
+                  {
+                    title: "Online PDF Converter",
+                    description:
+                      "Convert PDF documents directly through your browser without installing desktop software.",
+                  },
+                  {
+                    title: "25 MB File Size Limit",
+                    description:
+                      "Upload PDF documents up to the supported 25 MB file size limit.",
+                  },
+                  {
+                    title: "Easy Image Download",
+                    description:
+                      "Access your generated PNG images after the conversion process is completed.",
+                  },
+                ].map((feature) => (
+                  <div
+                    key={feature.title}
+                    className="rounded-2xl border border-[#fb8500]/10 bg-[#fffaf6] p-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-[#e87500]">
+                        <CheckIcon className="h-4 w-4" />
+                      </span>
+
+                      <div>
+                        <h3 className="text-sm font-extrabold text-[#202020]">
+                          {feature.title}
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-relaxed text-[#777777]">
+                          {feature.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* WHY PNG */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Why Convert PDF Pages to PNG?
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666666]">
+                <p>
+                  PDF files are designed to display complete documents,
+                  while PNG images are convenient when you need to use
+                  individual pages as image files. Converting a PDF to PNG
+                  can make document pages easier to include in presentations,
+                  graphics, websites, and other digital projects.
+                </p>
+
+                <p>
+                  PNG supports lossless image compression and is commonly
+                  used for graphics, diagrams, screenshots, and images
+                  containing text. It is a practical format when you need
+                  a separate image version of a PDF page.
+                </p>
+              </div>
+            </section>
+
+            {/* FAQ */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-5">
+                {[
+                  {
+                    question: "How can I convert PDF to PNG online?",
+                    answer:
+                      "Upload your PDF document to the MeetTools PDF to PNG converter, click Convert PDF to PNG, and wait for processing to finish. You can download the generated PNG images when the conversion is complete.",
+                  },
+                  {
+                    question: "Is the PDF to PNG converter free?",
+                    answer:
+                      "Yes, you can use the MeetTools PDF to PNG converter online for free.",
+                  },
+                  {
+                    question: "Does each PDF page become a separate PNG image?",
+                    answer:
+                      "Yes. Each page of your uploaded PDF is converted into an individual PNG image.",
+                  },
+                  {
+                    question: "What is the maximum PDF file size?",
+                    answer:
+                      "The PDF uploader supports files up to 25 MB.",
+                  },
+                  {
+                    question: "Why should I choose PNG instead of JPG?",
+                    answer:
+                      "PNG is a lossless image format that is commonly useful for graphics, diagrams, screenshots, and pages containing text. JPG is often used for photographic images and smaller image files.",
+                  },
+                  {
+                    question: "Will the original PDF layout be preserved?",
+                    answer:
+                      "The converter aims to maintain the original page appearance, including layout, colors, and proportions, as closely as possible.",
+                  },
+                  {
+                    question: "Do I need to install any software?",
+                    answer:
+                      "No. You can use the PDF to PNG converter directly in your web browser.",
+                  },
+                  {
+                    question: "Can I convert a PDF with multiple pages?",
+                    answer:
+                      "Yes. The converter processes the pages in your PDF document and generates separate PNG images for the pages.",
+                  },
+                  {
+                    question: "What happens if my conversion fails?",
+                    answer:
+                      "If the conversion fails, the tool displays an error message. You can start a new conversion and upload your PDF document again.",
+                  },
+                ].map((faq) => (
+                  <div
+                    key={faq.question}
+                    className="border-b border-[#eee7e2] pb-5 last:border-0 last:pb-0"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020]">
+                      {faq.question}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* RELATED TOOLS */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Explore More Free MeetTools
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Explore more online tools to convert documents
+                and manage your images.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "PDF to JPG",
+                    description:
+                      "Convert PDF pages into individual JPG images.",
+                    href: "/tools/pdf-jpg",
+                  },
+                  {
+                    title: "JPG to PDF",
+                    description:
+                      "Convert JPG images into a PDF document.",
+                    href: "/tools/jpg-pdf",
+                  },
+                  {
+                    title: "PDF to Word",
+                    description:
+                      "Convert PDF documents into editable Word files.",
+                    href: "/tools/pdf-word",
+                  },
+                  {
+                    title: "Image Resizer",
+                    description:
+                      "Resize images to your required dimensions or file size.",
+                    href: "/tools/resize",
+                  },
+                ].map((tool) => (
+                  <a
+                    key={tool.title}
+                    href={tool.href}
+                    className="group rounded-2xl border border-[#fb8500]/15 bg-[#fffaf6] p-4 transition-all hover:-translate-y-0.5 hover:border-[#fb8500]/40 hover:shadow-md"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020] transition-colors group-hover:text-[#e87500]">
+                      {tool.title}
+                    </h3>
+
+                    <p className="mt-1 text-xs leading-relaxed text-[#777777]">
+                      {tool.description}
+                    </p>
+
+                    <span className="mt-3 inline-block text-xs font-bold text-[#e87500]">
+                      Explore Tool →
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </div>
 

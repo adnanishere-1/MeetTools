@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import ExcelJS from "exceljs";
-
+import Link from "next/link";
 import FileUploader from "@/components/document/FileUploader";
 import ConversionResult from "@/components/document/ConversionResult";
 import ConversionError from "@/components/document/ConversionError";
@@ -52,13 +51,12 @@ function PagePreview({ mode }: { mode: Orientation }) {
   return (
     <div className="flex h-12 items-center justify-center">
       <div
-        className={`rounded-[3px] border-2 border-current bg-white/80 shadow-sm ${
-          mode === "landscape"
+        className={`rounded-[3px] border-2 border-current bg-white/80 shadow-sm ${mode === "landscape"
             ? "h-7 w-11"
             : mode === "portrait"
               ? "h-11 w-7"
               : "h-9 w-8"
-        }`}
+          }`}
       >
         <div className="space-y-1 p-1">
           <div className="h-0.5 rounded bg-current/40" />
@@ -249,6 +247,34 @@ export default function ExcelToPdf() {
   const sectionTitle = "text-sm font-extrabold text-[#242424]";
   const sectionHint = "mt-1 text-xs leading-relaxed text-[#888]";
 
+  const faqs = [
+    {
+      question: "How can I convert Excel to PDF online?",
+      answer:
+        "Upload your XLS or XLSX spreadsheet, select your preferred page orientation and fitting options, then click Convert to PDF. Once processing is complete, download your PDF file.",
+    },
+    {
+      question: "Can I convert an Excel spreadsheet to PDF for free?",
+      answer:
+        "MeetTools provides an online Excel to PDF conversion tool. Upload a supported spreadsheet, choose your settings and generate a PDF document.",
+    },
+    {
+      question: "Can I select specific worksheets for conversion?",
+      answer:
+        "Yes. For XLSX files, you can select individual worksheets or include all worksheets. All worksheets are selected automatically when you upload a workbook.",
+    },
+    {
+      question: "Can I choose which pages to convert?",
+      answer:
+        "Yes. You can convert all pages or enter specific page numbers and ranges, such as 1,3,5 or 2-5.",
+    },
+    {
+      question: "What spreadsheet formats are supported?",
+      answer:
+        "The tool accepts XLS, XLSX and CSV spreadsheet files. Worksheet selection is available for XLSX files, while CSV files contain a single table.",
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-[#fff7f2] px-4 py-8 text-[#171717] sm:py-12">
       <div className="mx-auto max-w-6xl">
@@ -268,8 +294,9 @@ export default function ExcelToPdf() {
           </h1>
 
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#777] sm:text-base">
-            Upload your spreadsheet, choose the page layout from the
-            left panel, and convert it into PDF.
+            Convert Excel and CSV files to PDF online. Upload your
+            spreadsheet, choose the page layout and download your
+            converted PDF document.
           </p>
         </header>
 
@@ -317,11 +344,10 @@ export default function ExcelToPdf() {
                       type="button"
                       onClick={() => setOrientation(value)}
                       aria-pressed={orientation === value}
-                      className={`${choiceBase} ${
-                        orientation === value
+                      className={`${choiceBase} ${orientation === value
                           ? activeChoice
                           : inactiveChoice
-                      }`}
+                        }`}
                     >
                       <PagePreview mode={value} />
                       <span className="mt-1 text-xs font-bold">
@@ -366,18 +392,16 @@ export default function ExcelToPdf() {
                       type="button"
                       onClick={() => setFitMode(value)}
                       aria-pressed={fitMode === value}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
-                        fitMode === value
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${fitMode === value
                           ? activeChoice
                           : inactiveChoice
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          fitMode === value
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${fitMode === value
                             ? "border-[#fb8500] bg-[#fb8500] text-white"
                             : "border-[#cfc7c1]"
-                        }`}
+                          }`}
                       >
                         {fitMode === value && (
                           <CheckIcon className="h-3 w-3" />
@@ -410,11 +434,10 @@ export default function ExcelToPdf() {
                       setPageMode("all");
                       setSheetError("");
                     }}
-                    className={`rounded-xl border p-3 text-xs font-extrabold transition ${
-                      pageMode === "all"
+                    className={`rounded-xl border p-3 text-xs font-extrabold transition ${pageMode === "all"
                         ? activeChoice
                         : inactiveChoice
-                    }`}
+                      }`}
                   >
                     <span className="mb-1 block text-lg">▤</span>
                     All pages
@@ -423,11 +446,10 @@ export default function ExcelToPdf() {
                   <button
                     type="button"
                     onClick={() => setPageMode("custom")}
-                    className={`rounded-xl border p-3 text-xs font-extrabold transition ${
-                      pageMode === "custom"
+                    className={`rounded-xl border p-3 text-xs font-extrabold transition ${pageMode === "custom"
                         ? activeChoice
                         : inactiveChoice
-                    }`}
+                      }`}
                   >
                     <span className="mb-1 block text-lg">☷</span>
                     Custom pages
@@ -878,30 +900,205 @@ export default function ExcelToPdf() {
         )}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert Excel / CSV to PDF
-            </h2>
+          <>
+            {/* HOW TO USE */}
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert Excel / CSV to PDF
+              </h2>
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop an XLS, XLSX, or CSV spreadsheet.",
-                "Choose orientation, page fitting, and all pages or custom pages from the left settings panel.",
-                "For XLSX files, choose which worksheets to include. All worksheets are selected automatically.",
-                "Click Convert to PDF and download your generated document.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
-                  </span>
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop an XLS, XLSX, or CSV spreadsheet.",
+                  "Choose orientation, page fitting, and all pages or custom pages from the left settings panel.",
+                  "For XLSX files, choose which worksheets to include. All worksheets are selected automatically.",
+                  "Click Convert to PDF and download your generated document.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
 
-                  <p className="pt-1 text-sm leading-relaxed text-[#666]">
-                    {step}
+                    <p className="pt-1 text-sm leading-relaxed text-[#666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SEO INTRODUCTION */}
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Convert Excel to PDF Online
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666]">
+                <p>
+                  Use MeetTools to convert Excel and CSV spreadsheets
+                  into PDF documents online. A PDF is useful when you
+                  want to share spreadsheet information in a consistent
+                  document format that is easy to view and distribute.
+                </p>
+
+                <p>
+                  Upload an XLS, XLSX, or CSV file and choose how your
+                  spreadsheet should appear in the generated PDF.
+                  Select portrait or landscape orientation, adjust page
+                  fitting, and decide whether to convert all pages or
+                  only selected pages.
+                </p>
+
+                <p>
+                  When working with XLSX workbooks, you can select the
+                  worksheets you want to include. This gives you more
+                  control over which spreadsheet content is converted
+                  into your PDF document.
+                </p>
+              </div>
+            </section>
+
+            {/* USEFUL CONTENT */}
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Excel to PDF Conversion Options
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333]">
+                    Page Orientation
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#777]">
+                    Choose automatic, portrait, or landscape
+                    orientation to suit your spreadsheet layout.
                   </p>
                 </div>
-              ))}
-            </div>
-          </section>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333]">
+                    Page Fitting
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#777]">
+                    Keep the normal layout, fit spreadsheet columns
+                    to the page width, or fit the entire content onto
+                    one page.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333]">
+                    Worksheet Selection
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#777]">
+                    Select individual worksheets or include all
+                    available worksheets from an XLSX workbook.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333]">
+                    Custom Page Selection
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-[#777]">
+                    Convert every page or specify individual pages
+                    and page ranges for your PDF output.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* FAQs */}
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-3">
+                {faqs.map((faq) => (
+                  <details
+                    key={faq.question}
+                    className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4"
+                  >
+                    <summary className="cursor-pointer list-none pr-6 font-bold text-[#333] marker:hidden">
+                      <span className="flex items-center justify-between gap-3">
+                        {faq.question}
+                        <span className="shrink-0 text-lg text-[#fb8500] transition-transform group-open:rotate-45">
+                          +
+                        </span>
+                      </span>
+                    </summary>
+
+                    <p className="mt-3 text-sm leading-7 text-[#666]">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+
+            {/* INTERNAL LINKS */}
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Explore Related Tools
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#666]">
+                Explore other MeetTools utilities for working with
+                documents and images.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <a
+                  href="/tools/pdf-excel"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333]">
+                    PDF to Excel
+                  </span>
+                  <span className="mt-1 block text-sm text-[#777]">
+                    Convert PDF documents into Excel spreadsheets.
+                  </span>
+                </a>
+
+                <a
+                  href="/tools/pdf-word"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333]">
+                    PDF to Word
+                  </span>
+                  <span className="mt-1 block text-sm text-[#777]">
+                    Convert PDF documents into editable Word files.
+                  </span>
+                </a>
+
+                <a
+                  href="/tools/word-pdf"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333]">
+                    Word to PDF
+                  </span>
+                  <span className="mt-1 block text-sm text-[#777]">
+                    Convert Word documents into PDF files.
+                  </span>
+                </a>
+
+                <Link
+                  href="/tools/resize"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333]">
+                    Image Resizer
+                  </span>
+                  <span className="mt-1 block text-sm text-[#777]">
+                    Resize images online with MeetTools.
+                  </span>
+                </Link>
+              </div>
+            </section>
+          </>
         )}
       </div>
 

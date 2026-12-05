@@ -9,34 +9,77 @@ import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.meetools.online"),
+
   title: {
-    default: "Free Online Image Tools & Utilities | MeetTools",
+    default: "Free Online Image & PDF Tools | MeetTools",
     template: "%s | MeetTools",
   },
+
   description:
-    "Resize and enhance images online for free with MeetTools. Explore fast image processing tools, custom size presets, and easy downloads.",
+    "MeetTools offers free online image and document tools. Resize and enhance images, convert PDF to Word, Word to PDF, Excel to PDF and PDF to Excel, and simplify your everyday file tasks.",
+
+  applicationName: "MeetTools",
+
+  keywords: [
+    "MeetTools",
+    "free online tools",
+    "image tools",
+    "image resizer",
+    "image enhancer",
+    "PDF converter",
+    "PDF to Word",
+    "Word to PDF",
+    "PDF to Excel",
+    "Excel to PDF",
+    "PDF to JPG",
+    "JPG to PDF",
+    "PDF to PNG",
+    "online document converter",
+    "free file converter",
+  ],
+
+  alternates: {
+    canonical: "https://www.meetools.online/",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
   openGraph: {
-    title: "MeetTools - Free Online Image Processing Tools",
+    title: "MeetTools - Free Online Image & Document Tools",
     description:
-      "Batch image scaling, presets, and cloud media utilities.",
-    url: "https://www.meetools.online",
+      "Explore free online image and document tools with MeetTools. Resize and enhance images, convert PDF, Word and Excel files, and simplify file processing.",
+    url: "https://www.meetools.online/",
     siteName: "MeetTools",
+    locale: "en_US",
     type: "website",
     images: [
       {
         url: "/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "MeetTools - Free Online Image Tools",
+        alt: "MeetTools - Free Online Image & Document Tools",
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
-    title: "MeetTools - Free Online Image Tools",
-    description: "Resize, compress and convert images online for free.",
-    images: ["/images/favicon.svg"],
+    title: "MeetTools - Free Online Image & Document Tools",
+    description:
+      "Resize images, enhance pictures and convert PDF, Word and Excel files online for free with MeetTools.",
+    images: ["/images/og-image.png"],
   },
+
   icons: {
     icon: [
       {
@@ -72,6 +115,7 @@ export const metadata: Metadata = {
       },
     ],
   },
+
   manifest: "/images/site.webmanifest",
 };
 
@@ -121,6 +165,8 @@ export default function RootLayout({
               "@type": "WebSite",
               name: "MeetTools",
               url: "https://www.meetools.online",
+              description:
+                "Free online image and document tools for resizing, enhancing and converting files.",
             }),
           }}
         />

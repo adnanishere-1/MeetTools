@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import FileUploader from "@/components/document/FileUploader";
 import ConversionResult from "@/components/document/ConversionResult";
@@ -434,40 +435,307 @@ export default function PdfToExcel() {
         {/* INSTRUCTIONS */}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert PDF to Excel
-            </h2>
+          <>
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert PDF to Excel
+              </h2>
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop a PDF document.",
-                "Click Convert PDF to Excel.",
-                "Wait for processing and download your Excel spreadsheet.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop a PDF document.",
+                  "Click Convert PDF to Excel.",
+                  "Wait for processing and download your Excel spreadsheet.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
+
+                    <p className="pt-1 text-sm leading-relaxed text-[#666666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
+                <p className="text-xs leading-relaxed text-[#777777]">
+                  <span className="font-extrabold text-[#e87500]">
+                    Tip:{" "}
                   </span>
+                  PDF files containing tables and structured data are
+                  generally better suited for Excel conversion. Results
+                  depend on the original PDF layout and conversion service.
+                </p>
+              </div>
+            </section>
 
-                  <p className="pt-1 text-sm leading-relaxed text-[#666666]">
-                    {step}
+            {/* SEO INTRODUCTION */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Convert PDF to Excel Online for Free
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666666]">
+                <p>
+                  Convert PDF to Excel online with MeetTools. This PDF
+                  to Excel converter helps you turn PDF documents
+                  containing tables and structured information into
+                  editable Excel spreadsheets. You can use the converted
+                  spreadsheet to organize, review, and work with your data.
+                </p>
+
+                <p>
+                  Upload your PDF document and start the conversion.
+                  The tool processes the document and generates an Excel
+                  file while aiming to retain the original table structure,
+                  rows, columns, and formatting as closely as possible.
+                </p>
+
+                <p>
+                  PDF to Excel conversion is useful when you need to
+                  work with information from reports, invoices, financial
+                  documents, statements, or other PDFs containing tabular
+                  data. The quality of the result depends on the structure
+                  and readability of the original PDF.
+                </p>
+              </div>
+            </section>
+
+            {/* USEFUL CONTENT / FEATURES */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                PDF to Excel Converter Features
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333333]">
+                    Convert PDF Tables
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#777777]">
+                    Extract structured table information from PDF
+                    documents and convert it into an Excel spreadsheet.
                   </p>
                 </div>
-              ))}
-            </div>
 
-            <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
-              <p className="text-xs leading-relaxed text-[#777777]">
-                <span className="font-extrabold text-[#e87500]">
-                  Tip:{" "}
-                </span>
-                PDF files containing tables and structured data are
-                generally better suited for Excel conversion. Results
-                depend on the original PDF layout and conversion service.
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333333]">
+                    Editable Excel Output
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#777777]">
+                    Work with converted spreadsheet data in an
+                    editable Excel file instead of a static PDF.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333333]">
+                    Preserve Formatting
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#777777]">
+                    The conversion process aims to retain the
+                    original document&apos;s table layout and formatting
+                    where possible.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <h3 className="font-extrabold text-[#333333]">
+                    25MB PDF Upload Limit
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#777777]">
+                    Upload a PDF document within the 25MB file
+                    size limit supported by this page.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#eee5df] bg-[#fffaf6] p-4 sm:col-span-2">
+                  <h3 className="font-extrabold text-[#333333]">
+                    Simple Online Conversion
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#777777]">
+                    Upload your PDF, start the conversion, monitor
+                    its progress, and download the generated Excel
+                    spreadsheet when processing is complete.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* FAQ SECTION */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-3">
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    How can I convert PDF to Excel online?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    Upload your PDF document using the file uploader
+                    and click Convert PDF to Excel. Wait for the
+                    conversion to finish, then download the generated
+                    Excel spreadsheet.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    Is this PDF to Excel converter free?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    MeetTools provides an online PDF to Excel conversion
+                    tool that you can use without installing additional
+                    desktop conversion software.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    Can I convert PDF tables into Excel?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    Yes. The tool is designed to convert PDF documents
+                    containing structured tables into Excel spreadsheets.
+                    The result depends on how clearly the tables are
+                    represented in the source PDF.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    Will the converted Excel file be editable?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    The converter generates an Excel spreadsheet so
+                    you can work with the converted data in a spreadsheet
+                    application. The exact structure depends on the
+                    original PDF content.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    Does PDF to Excel conversion preserve formatting?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    The conversion process aims to preserve the original
+                    layout, tables, rows, columns, and formatting.
+                    Complex layouts may not convert exactly as they
+                    appear in the original PDF.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    What is the maximum PDF file size?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    This page accepts PDF documents up to 25MB per file.
+                  </p>
+                </details>
+
+                <details className="group rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4">
+                  <summary className="cursor-pointer font-bold text-[#333333]">
+                    Can scanned PDFs be converted into Excel?
+                  </summary>
+
+                  <p className="mt-3 text-sm leading-7 text-[#666666]">
+                    Scanned PDFs contain image-based content rather than
+                    directly selectable text. Conversion results depend
+                    on the document and the capabilities of the
+                    conversion process. Text recognition may be needed
+                    for scanned documents.
+                  </p>
+                </details>
+              </div>
+            </section>
+
+            {/* RELATED TOOLS / INTERNAL LINKS */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                Explore More Free MeetTools
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#666666]">
+                Explore other MeetTools document converters and
+                image utilities for your everyday file tasks.
               </p>
-            </div>
-          </section>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <a
+                  href="/tools/excel-pdf"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333333]">
+                    Excel to PDF
+                  </span>
+
+                  <span className="mt-1 block text-sm text-[#777777]">
+                    Convert Excel spreadsheets into PDF documents.
+                  </span>
+                </a>
+
+                <a
+                  href="/tools/pdf-word"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333333]">
+                    PDF to Word
+                  </span>
+
+                  <span className="mt-1 block text-sm text-[#777777]">
+                    Convert PDF documents into editable Word files.
+                  </span>
+                </a>
+
+                <a
+                  href="/tools/word-pdf"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333333]">
+                    Word to PDF
+                  </span>
+
+                  <span className="mt-1 block text-sm text-[#777777]">
+                    Convert Word documents into PDF files.
+                  </span>
+                </a>
+
+                <Link
+                  href="/tools/resize"
+                  className="rounded-xl border border-[#eee5df] bg-[#fffaf6] p-4 transition hover:border-[#fb8500]/50 hover:bg-[#fff3e8]"
+                >
+                  <span className="font-extrabold text-[#333333]">
+                    Image Resizer
+                  </span>
+
+                  <span className="mt-1 block text-sm text-[#777777]">
+                    Resize images online for different uses.
+                  </span>
+                </Link>
+              </div>
+            </section>
+          </>
         )}
       </div>
 

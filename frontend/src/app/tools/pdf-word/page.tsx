@@ -642,39 +642,312 @@ function PdfToWord() {
         {/* INFORMATION */}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert PDF to Word
-            </h2>
+          <>
+            {/* HOW TO USE */}
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop your PDF file.",
-                "Click Convert PDF to Word.",
-                "Wait for processing and download your Word document.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert PDF to Word
+              </h2>
+
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop your PDF file.",
+                  "Click Convert PDF to Word.",
+                  "Wait for processing and download your Word document.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
+
+                    <p className="pt-1 text-sm leading-relaxed text-[#666666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
+                <p className="text-xs leading-relaxed text-[#777777]">
+                  <span className="font-extrabold text-[#e87500]">
+                    Tip:{" "}
                   </span>
+                  Use this mode for digital PDFs to preserve their original
+                  layout and formatting.
+                </p>
+              </div>
+            </section>
 
-                  <p className="pt-1 text-sm leading-relaxed text-[#666666]">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
+            {/* SEO INTRODUCTION */}
 
-            <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
-              <p className="text-xs leading-relaxed text-[#777777]">
-                <span className="font-extrabold text-[#e87500]">
-                  Tip:{" "}
-                </span>
-                Use this mode for digital PDFs to preserve their original
-                layout and formatting.
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Convert PDF to Word Online for Free
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-[#666666]">
+                Need to edit a PDF document in Microsoft Word? MeetTools
+                makes it easy to convert PDF to Word online. Upload your
+                PDF file and transform it into an editable DOCX document
+                without installing additional software.
               </p>
-            </div>
-          </section>
+
+              <p className="mt-3 text-sm leading-7 text-[#666666]">
+                Our PDF to Word converter uses a formatting-focused
+                conversion mode to help maintain the original document
+                layout, fonts, colors, and visual structure as closely
+                as possible. It is useful for working with digital
+                documents, reports, business files, and other PDF content.
+              </p>
+            </section>
+
+            {/* FEATURES */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Features of MeetTools PDF to Word Converter
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    title: "PDF to Editable Word",
+                    description:
+                      "Convert PDF documents into Word DOCX files for further editing.",
+                  },
+                  {
+                    title: "Formatting Preservation",
+                    description:
+                      "Designed to retain the original layout, fonts, colors, and document structure as closely as possible.",
+                  },
+                  {
+                    title: "Online Conversion",
+                    description:
+                      "Convert your PDF documents directly in your browser without installing desktop software.",
+                  },
+                  {
+                    title: "Simple File Upload",
+                    description:
+                      "Select a PDF file or drag and drop it into the uploader.",
+                  },
+                  {
+                    title: "Up to 25MB PDF Files",
+                    description:
+                      "Upload PDF documents with a maximum supported file size of 25MB.",
+                  },
+                  {
+                    title: "Easy DOCX Download",
+                    description:
+                      "Download your converted Word document when processing is complete.",
+                  },
+                ].map((feature) => (
+                  <div
+                    key={feature.title}
+                    className="rounded-2xl border border-[#fb8500]/10 bg-[#fffaf6] p-4"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fb8500]/10 text-[#e87500]">
+                        <CheckIcon />
+                      </span>
+
+                      <h3 className="text-sm font-extrabold text-[#202020]">
+                        {feature.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-6 text-[#777777]">
+                      {feature.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* WHY CONVERT */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Why Convert PDF to Word?
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-[#666666]">
+                PDF files are useful for sharing documents while keeping
+                their appearance consistent. However, editing their
+                content can be difficult. Converting a PDF into a Word
+                document makes it easier to continue working with the
+                document in a word processor.
+              </p>
+
+              <ul className="mt-4 space-y-3">
+                {[
+                  "Edit document text and make changes in Word.",
+                  "Reuse content from existing PDF documents.",
+                  "Update reports, letters, and business documents.",
+                  "Continue formatting your document in a word processor.",
+                  "Create an editable DOCX version of your PDF.",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 text-sm leading-6 text-[#666666]"
+                  >
+                    <span className="mt-1 font-black text-[#fb8500]">
+                      ✓
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* FAQ */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-5">
+                {[
+                  {
+                    question: "How can I convert PDF to Word online?",
+                    answer:
+                      "Upload your PDF file to MeetTools, select the conversion option, and click Convert PDF to Word. Once processing is complete, download your Word document.",
+                  },
+                  {
+                    question: "Is the PDF to Word converter free?",
+                    answer:
+                      "Yes, you can use the MeetTools PDF to Word converter online without purchasing conversion software.",
+                  },
+                  {
+                    question: "Can I edit the converted Word document?",
+                    answer:
+                      "The converter creates a DOCX Word document that you can open and edit in compatible word-processing software. The editability of individual elements depends on the original PDF content.",
+                  },
+                  {
+                    question: "Will my original PDF formatting be preserved?",
+                    answer:
+                      "The conversion mode is designed to preserve the original layout, fonts, colors, and formatting as closely as possible. Exact results can vary depending on the PDF structure and content.",
+                  },
+                  {
+                    question: "What is the maximum PDF file size?",
+                    answer:
+                      "The maximum supported PDF upload size for this converter is 25MB.",
+                  },
+                  {
+                    question: "Can I convert scanned PDF documents?",
+                    answer:
+                      "Scanned PDFs contain page images rather than regular selectable text. Editable text extraction from scanned documents depends on OCR support, so results may vary for image-based PDFs.",
+                  },
+                  {
+                    question: "Do I need to install any software?",
+                    answer:
+                      "No. You can upload and convert your PDF document directly through the MeetTools website using a compatible web browser.",
+                  },
+                  {
+                    question: "What file format will I receive?",
+                    answer:
+                      "The converter generates a Microsoft Word DOCX document that you can download after successful conversion.",
+                  },
+                  {
+                    question: "Why does my converted Word document look different?",
+                    answer:
+                      "PDF and Word use different document structures. Complex layouts, fonts, tables, and other formatting elements may not always convert identically.",
+                  },
+                  {
+                    question: "What should I do if conversion fails?",
+                    answer:
+                      "Try uploading your PDF again and make sure it is a valid document within the 25MB file size limit. If the problem continues, the PDF may contain unsupported content.",
+                  },
+                ].map((faq) => (
+                  <div
+                    key={faq.question}
+                    className="border-b border-[#f0e9e4] pb-5 last:border-0 last:pb-0"
+                  >
+                    <h3 className="text-sm font-extrabold leading-6 text-[#202020]">
+                      {faq.question}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-7 text-[#777777]">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* RELATED TOOLS */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Explore More Free PDF and Image Tools
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#777777]">
+                Explore other MeetTools utilities to convert and manage
+                your documents and images online.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "Word to PDF Converter",
+                    description:
+                      "Convert Word documents into PDF files.",
+                    href: "/tools/word-pdf",
+                  },
+                  {
+                    title: "PDF to Excel Converter",
+                    description:
+                      "Convert PDF documents into Excel spreadsheets.",
+                    href: "/tools/pdf-excel",
+                  },
+                  {
+                    title: "Excel to PDF Converter",
+                    description:
+                      "Convert Excel spreadsheets into PDF documents.",
+                    href: "/tools/excel-pdf",
+                  },
+                  {
+                    title: "PDF to JPG Converter",
+                    description:
+                      "Convert PDF pages into JPG images.",
+                    href: "/tools/pdf-jpg",
+                  },
+                  {
+                    title: "PDF to PNG Converter",
+                    description:
+                      "Convert PDF pages into PNG images.",
+                    href: "/tools/pdf-png",
+                  },
+                  {
+                    title: "Image Resizer",
+                    description:
+                      "Resize images to your preferred dimensions and file size.",
+                    href: "/tools/resize",
+                  },
+                ].map((tool) => (
+                  <a
+                    key={tool.title}
+                    href={tool.href}
+                    className="group rounded-2xl border border-[#fb8500]/15 bg-[#fffaf6] p-4 transition-all hover:border-[#fb8500]/40 hover:bg-[#fff7f2]"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020] transition-colors group-hover:text-[#e87500]">
+                      {tool.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs leading-6 text-[#777777]">
+                      {tool.description}
+                    </p>
+
+                    <span className="mt-3 inline-block text-xs font-bold text-[#e87500]">
+                      Explore Tool →
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </div>
 

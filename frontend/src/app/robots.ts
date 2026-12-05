@@ -25,6 +25,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/dashboard", "/api/"],
       },
       {
+        userAgent: "Bingbot",
+        allow: "/",
+        disallow: ["/admin/", "/dashboard", "/api/"],
+      },
+      {
         userAgent: "PerplexityBot",
         allow: "/",
         disallow: ["/admin/", "/dashboard", "/api/"],
@@ -34,7 +39,15 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin/", "/dashboard", "/api/"],
       },
+      {
+        userAgent: "Applebot",
+        allow: "/",
+        disallow: ["/admin/", "/dashboard", "/api/"],
+      },
     ],
+
     sitemap: "https://www.meetools.online/sitemap.xml",
+
+    host: "https://www.meetools.online",
   };
 }

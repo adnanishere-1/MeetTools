@@ -8,7 +8,7 @@ interface LinkItem {
 }
 
 const otherTools: LinkItem[] = [
-  { href: "/tools/enhance", label: "Free Image Enhancer" },
+  { href: "/tools/enhance", label: "Free Online Image Enhancer" },
 ];
 
 export default function PresetLinks({
@@ -42,13 +42,15 @@ export default function PresetLinks({
           id="related-tools-heading"
           className="text-2xl md:text-3xl font-black mb-4"
         >
-          Explore More Free Image Tools
+          Explore More Free Image Resizing Tools
         </h2>
 
         <p className="text-sm md:text-base text-[#555555] leading-relaxed mb-6">
-          Need more than image resizing? Explore other MeetTools utilities
-          to improve image quality or resize pictures for specific size
-          requirements.
+          Looking for more image editing tools? Explore MeetTools to
+          enhance image quality or resize pictures for specific file
+          size and dimension requirements. Choose a tool that matches
+          your needs and prepare images for websites, social media,
+          online forms, and other digital platforms.
         </p>
 
         <nav aria-label="Related image tools and resize presets">

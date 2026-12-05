@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import FileUploader from "@/components/document/FileUploader";
 import ConversionError from "@/components/document/ConversionError";
@@ -418,42 +419,316 @@ function WordToPdf() {
           </div>
         )}
 
-        {/* INSTRUCTIONS */}
+        {/* INFORMATION AND SEO CONTENT */}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert Word to PDF
-            </h2>
+          <>
+            {/* INSTRUCTIONS */}
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop a DOC or DOCX document.",
-                "Click Convert Word to PDF.",
-                "Wait for processing and download your PDF document.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert Word to PDF
+              </h2>
+
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop a DOC or DOCX document.",
+                  "Click Convert Word to PDF.",
+                  "Wait for processing and download your PDF document.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
+                    <p className="pt-1 text-sm leading-relaxed text-[#666666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
+                <p className="text-xs leading-relaxed text-[#777777]">
+                  <span className="font-extrabold text-[#e87500]">
+                    Tip:{" "}
                   </span>
-                  <p className="pt-1 text-sm leading-relaxed text-[#666666]">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
+                  DOC and DOCX files containing images are supported by the
+                  Word document format. The conversion service must also
+                  support embedded images to preserve them in the PDF.
+                </p>
+              </div>
+            </section>
 
-            <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
-              <p className="text-xs leading-relaxed text-[#777777]">
-                <span className="font-extrabold text-[#e87500]">
-                  Tip:{" "}
-                </span>
-                DOC and DOCX files containing images are supported by the
-                Word document format. The conversion service must also
-                support embedded images to preserve them in the PDF.
+            {/* SEO INTRODUCTION */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Convert Word to PDF Online for Free
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-[#666666]">
+                Need to turn a Word document into a PDF file? MeetTools
+                makes it simple to convert Word to PDF online. Upload
+                your DOC or DOCX document and create a PDF that is easier
+                to share, view, and distribute across different devices.
               </p>
-            </div>
-          </section>
+
+              <p className="mt-3 text-sm leading-7 text-[#666666]">
+                Our Word to PDF converter uses a formatting-focused
+                conversion process to help preserve your document&apos;s
+                original layout, images, fonts, colors, spacing, and
+                structure as closely as possible. Convert reports,
+                letters, assignments, business documents, and other
+                Word files directly through your browser.
+              </p>
+            </section>
+
+            {/* FEATURES */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Features of MeetTools Word to PDF Converter
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    title: "DOC and DOCX Support",
+                    description:
+                      "Convert supported Microsoft Word DOC and DOCX documents into PDF files.",
+                  },
+                  {
+                    title: "Formatting Preservation",
+                    description:
+                      "Designed to maintain the original document layout, fonts, colors, and spacing as closely as possible.",
+                  },
+                  {
+                    title: "Image Support",
+                    description:
+                      "Preserve embedded document images when supported by the conversion process.",
+                  },
+                  {
+                    title: "Online Conversion",
+                    description:
+                      "Convert Word documents directly in your browser without installing desktop conversion software.",
+                  },
+                  {
+                    title: "Up to 25MB File Size",
+                    description:
+                      "Upload Word documents with a maximum supported file size of 25MB.",
+                  },
+                  {
+                    title: "PDF Download",
+                    description:
+                      "Download your converted PDF document after successful processing.",
+                  },
+                ].map((feature) => (
+                  <div
+                    key={feature.title}
+                    className="rounded-2xl border border-[#fb8500]/10 bg-[#fffaf6] p-4"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fb8500]/10 text-[#e87500]">
+                        <CheckIcon className="h-5 w-5" />
+                      </span>
+
+                      <h3 className="text-sm font-extrabold text-[#202020]">
+                        {feature.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-6 text-[#777777]">
+                      {feature.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* WHY CONVERT */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Why Convert Word Documents to PDF?
+              </h2>
+
+              <p className="mt-4 text-sm leading-7 text-[#666666]">
+                Word documents are useful for creating and editing content,
+                while PDF files are commonly used for sharing finished
+                documents. Converting Word to PDF helps make your document
+                easier to distribute while maintaining a consistent
+                appearance across different devices and PDF viewers.
+              </p>
+
+              <ul className="mt-4 space-y-3">
+                {[
+                  "Share finished documents in a widely supported PDF format.",
+                  "Make reports and business documents easier to distribute.",
+                  "Preserve document layout and formatting as closely as possible.",
+                  "Create PDF copies of letters, assignments, and reports.",
+                  "Open and view documents using common PDF readers.",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 text-sm leading-6 text-[#666666]"
+                  >
+                    <span className="mt-1 font-black text-[#fb8500]">
+                      ✓
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* FAQ */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-5">
+                {[
+                  {
+                    question: "How can I convert Word to PDF online?",
+                    answer:
+                      "Upload your DOC or DOCX file to MeetTools, click Convert Word to PDF, and wait for the conversion to finish. You can then download your PDF document.",
+                  },
+                  {
+                    question: "Is the Word to PDF converter free?",
+                    answer:
+                      "MeetTools provides an online Word to PDF conversion tool that you can use without purchasing desktop conversion software.",
+                  },
+                  {
+                    question: "Which Word file formats are supported?",
+                    answer:
+                      "The converter accepts Microsoft Word DOC and DOCX files.",
+                  },
+                  {
+                    question: "What is the maximum upload file size?",
+                    answer:
+                      "The maximum supported upload size for this converter is 25MB.",
+                  },
+                  {
+                    question: "Will my Word document formatting be preserved?",
+                    answer:
+                      "The conversion process is designed to preserve the original layout, fonts, colors, spacing, and formatting as closely as possible. Exact results may vary depending on document content and complexity.",
+                  },
+                  {
+                    question: "Will images in my Word document appear in the PDF?",
+                    answer:
+                      "Embedded images can be preserved when supported by the conversion service. Results may vary depending on the image format and document structure.",
+                  },
+                  {
+                    question: "Can I convert DOCX files to PDF?",
+                    answer:
+                      "Yes. You can upload a supported DOCX document and convert it into a PDF file.",
+                  },
+                  {
+                    question: "Do I need Microsoft Word to convert files?",
+                    answer:
+                      "No. You can use the MeetTools online converter through a compatible web browser without opening Microsoft Word.",
+                  },
+                  {
+                    question: "Why does my PDF look different from the Word file?",
+                    answer:
+                      "Differences in fonts, page layout, spacing, or unsupported document elements can affect the final PDF appearance. Complex documents may not convert identically.",
+                  },
+                  {
+                    question: "What should I do if conversion fails?",
+                    answer:
+                      "Check that your file is a valid DOC or DOCX document and does not exceed the 25MB upload limit. You can then try uploading it again.",
+                  },
+                ].map((faq) => (
+                  <div
+                    key={faq.question}
+                    className="border-b border-[#f0e9e4] pb-5 last:border-0 last:pb-0"
+                  >
+                    <h3 className="text-sm font-extrabold leading-6 text-[#202020]">
+                      {faq.question}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-7 text-[#777777]">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* RELATED TOOLS */}
+
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Explore More Free Document Tools
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#777777]">
+                Explore other MeetTools utilities to convert and manage
+                your PDF, Word, Excel, and image files online.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "PDF to Word Converter",
+                    description:
+                      "Convert PDF documents into editable Word files.",
+                    href: "/tools/pdf-word",
+                  },
+                  {
+                    title: "PDF to Excel Converter",
+                    description:
+                      "Convert PDF documents into Excel spreadsheets.",
+                    href: "/tools/pdf-excel",
+                  },
+                  {
+                    title: "Excel to PDF Converter",
+                    description:
+                      "Convert Excel spreadsheets into PDF documents.",
+                    href: "/tools/excel-pdf",
+                  },
+                  {
+                    title: "PDF to JPG Converter",
+                    description:
+                      "Convert PDF pages into JPG images.",
+                    href: "/tools/pdf-jpg",
+                  },
+                  {
+                    title: "PDF to PNG Converter",
+                    description:
+                      "Convert PDF pages into PNG images.",
+                    href: "/tools/pdf-png",
+                  },
+                  {
+                    title: "Image Resizer",
+                    description:
+                      "Resize images to your preferred dimensions and file size.",
+                    href: "/tools/resize",
+                  },
+                ].map((tool) => (
+                  <Link
+                    key={tool.title}
+                    href={tool.href}
+                    className="group rounded-2xl border border-[#fb8500]/15 bg-[#fffaf6] p-4 transition-all hover:border-[#fb8500]/40 hover:bg-[#fff7f2]"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020] transition-colors group-hover:text-[#e87500]">
+                      {tool.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs leading-6 text-[#777777]">
+                      {tool.description}
+                    </p>
+
+                    <span className="mt-3 inline-block text-xs font-bold text-[#e87500]">
+                      Explore Tool →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </div>
 

@@ -438,43 +438,303 @@ export default function PdfToJpg() {
           </div>
         )}
 
-        {/* INSTRUCTIONS */}
+        {/* SEO CONTENT */}
 
         {!documentId && (
-          <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
-            <h2 className="text-lg font-black text-[#202020]">
-              How to Convert PDF to JPG
-            </h2>
+          <>
+            {/* HOW TO USE */}
 
-            <div className="mt-5 space-y-4">
-              {[
-                "Select or drag and drop your PDF document.",
-                "Click Convert PDF to JPG.",
-                "Wait for processing to complete.",
-                "Download your converted JPG images.",
-              ].map((step, index) => (
-                <div key={step} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
-                    {index + 1}
-                  </span>
+            <section className="mt-8 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-lg font-black text-[#202020]">
+                How to Convert PDF to JPG
+              </h2>
 
-                  <p className="pt-1 text-sm leading-relaxed text-[#666666]">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
-              <p className="text-xs leading-relaxed text-[#777777]">
-                <span className="font-extrabold text-[#e87500]">
-                  Tip:{" "}
-                </span>
-                Upload your PDF and MeetTools will automatically
-                convert each page into a separate JPG image.
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Convert your PDF document into JPG images in a few
+                simple steps using the free MeetTools PDF to JPG
+                converter.
               </p>
-            </div>
-          </section>
+
+              <div className="mt-5 space-y-4">
+                {[
+                  "Select or drag and drop your PDF document.",
+                  "Click Convert PDF to JPG.",
+                  "Wait for processing to complete.",
+                  "Download your converted JPG images.",
+                ].map((step, index) => (
+                  <div key={step} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-xs font-black text-[#e87500]">
+                      {index + 1}
+                    </span>
+
+                    <p className="pt-1 text-sm leading-relaxed text-[#666666]">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-[#fb8500]/15 bg-[#fff7f2] p-4">
+                <p className="text-xs leading-relaxed text-[#777777]">
+                  <span className="font-extrabold text-[#e87500]">
+                    Tip:{" "}
+                  </span>
+                  Upload your PDF and MeetTools will automatically
+                  convert each page into a separate JPG image.
+                </p>
+              </div>
+            </section>
+
+            {/* INTRODUCTION */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Convert PDF to JPG Online for Free
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666666]">
+                <p>
+                  Need to turn PDF pages into image files? MeetTools
+                  makes it easy to convert PDF to JPG online without
+                  installing additional software. Upload your PDF
+                  document and the converter processes its pages into
+                  individual JPG images.
+                </p>
+
+                <p>
+                  A JPG version of a PDF page can be useful when you
+                  want to share a document page as an image, add it to
+                  a presentation, include it in a design, or use it
+                  where image files are more convenient than PDFs.
+                </p>
+
+                <p>
+                  The conversion runs through the MeetTools document
+                  conversion service. Once processing is complete,
+                  you can download the generated JPG image files.
+                </p>
+              </div>
+            </section>
+
+            {/* FEATURES */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Features of Our PDF to JPG Converter
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Convert PDF pages into JPG images with a simple
+                online workflow.
+              </p>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    title: "PDF Page Conversion",
+                    description:
+                      "Convert the pages of your PDF document into separate JPG image files.",
+                  },
+                  {
+                    title: "Individual JPG Images",
+                    description:
+                      "Get each converted PDF page as an individual image instead of one combined file.",
+                  },
+                  {
+                    title: "Online Conversion",
+                    description:
+                      "Use the converter directly in your browser without installing desktop software.",
+                  },
+                  {
+                    title: "Large File Support",
+                    description:
+                      "Upload PDF documents up to the supported 100 MB file size limit.",
+                  },
+                  {
+                    title: "Simple Download",
+                    description:
+                      "Download your generated JPG images after the conversion is completed.",
+                  },
+                  {
+                    title: "Easy Workflow",
+                    description:
+                      "Select a PDF, start conversion, monitor progress, and access the output files.",
+                  },
+                ].map((feature) => (
+                  <div
+                    key={feature.title}
+                    className="rounded-2xl border border-[#fb8500]/10 bg-[#fffaf6] p-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fb8500]/10 text-[#e87500]">
+                        <CheckIcon className="h-4 w-4" />
+                      </span>
+
+                      <div>
+                        <h3 className="text-sm font-extrabold text-[#202020]">
+                          {feature.title}
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-relaxed text-[#777777]">
+                          {feature.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* WHY CONVERT PDF TO JPG */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Why Convert PDF Pages into JPG Images?
+              </h2>
+
+              <div className="mt-4 space-y-3 text-sm leading-7 text-[#666666]">
+                <p>
+                  PDF files are useful for sharing complete documents,
+                  but sometimes you may need a page in image format.
+                  JPG images are widely supported across websites,
+                  messaging platforms, presentations, and design tools.
+                </p>
+
+                <p>
+                  Converting PDF pages to JPG can make it easier to
+                  share individual pages, insert document previews
+                  into other projects, or use page images in places
+                  that accept common image formats.
+                </p>
+              </div>
+            </section>
+
+            {/* FAQ */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Frequently Asked Questions
+              </h2>
+
+              <div className="mt-5 space-y-5">
+                {[
+                  {
+                    question: "How can I convert PDF to JPG online?",
+                    answer:
+                      "Upload your PDF document to the MeetTools PDF to JPG converter, click the conversion button, and wait for processing to finish. You can then download the generated JPG images.",
+                  },
+                  {
+                    question: "Is the PDF to JPG converter free?",
+                    answer:
+                      "Yes, you can use the MeetTools PDF to JPG converter online for free.",
+                  },
+                  {
+                    question: "Does each PDF page become a separate JPG?",
+                    answer:
+                      "Yes. Each page of your uploaded PDF is converted into an individual JPG image.",
+                  },
+                  {
+                    question: "What is the maximum PDF file size?",
+                    answer:
+                      "The uploader supports PDF files up to 100 MB.",
+                  },
+                  {
+                    question: "Do I need to install any software?",
+                    answer:
+                      "No. You can use the PDF to JPG converter directly through your web browser.",
+                  },
+                  {
+                    question: "Can I convert multiple PDF pages?",
+                    answer:
+                      "Yes. The converter processes the pages of your uploaded PDF document and generates separate JPG images for the pages.",
+                  },
+                  {
+                    question: "Can I use the JPG images in presentations?",
+                    answer:
+                      "Yes. JPG images can be inserted into presentations, documents, websites, and other applications that support image files.",
+                  },
+                  {
+                    question: "What happens if my conversion fails?",
+                    answer:
+                      "If a conversion fails, the tool displays an error message. You can start a new conversion and upload your PDF again.",
+                  },
+                ].map((faq) => (
+                  <div
+                    key={faq.question}
+                    className="border-b border-[#eee7e2] pb-5 last:border-0 last:pb-0"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020]">
+                      {faq.question}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* RELATED TOOLS */}
+
+            <section className="mt-6 rounded-3xl border border-[#e9e3df] bg-white p-6 shadow-sm sm:p-7">
+              <h2 className="text-xl font-black text-[#202020]">
+                Explore More Free MeetTools
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#777777]">
+                Explore other online tools to convert and manage
+                your documents and images.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "JPG to PDF",
+                    description:
+                      "Convert JPG images into a PDF document.",
+                    href: "/tools/jpg-pdf",
+                  },
+                  {
+                    title: "PDF to Word",
+                    description:
+                      "Convert PDF documents into editable Word files.",
+                    href: "/tools/pdf-word",
+                  },
+                  {
+                    title: "Word to PDF",
+                    description:
+                      "Convert Word documents into PDF files.",
+                    href: "/tools/word-pdf",
+                  },
+                  {
+                    title: "Image Resizer",
+                    description:
+                      "Resize images to your required dimensions or file size.",
+                    href: "/tools/resize",
+                  },
+                ].map((tool) => (
+                  <a
+                    key={tool.title}
+                    href={tool.href}
+                    className="group rounded-2xl border border-[#fb8500]/15 bg-[#fffaf6] p-4 transition-all hover:-translate-y-0.5 hover:border-[#fb8500]/40 hover:shadow-md"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#202020] transition-colors group-hover:text-[#e87500]">
+                      {tool.title}
+                    </h3>
+
+                    <p className="mt-1 text-xs leading-relaxed text-[#777777]">
+                      {tool.description}
+                    </p>
+
+                    <span className="mt-3 inline-block text-xs font-bold text-[#e87500]">
+                      Explore Tool →
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </div>
 
